@@ -24,6 +24,19 @@ namespace coretests.Stocks
         }
 
         [Fact]
+        public void Sell_FractionalSharesLeavingResidueOfOneAndHalfThousandth_ClosesPosition()
+        {
+            var position = NewPosition();
+            var now = DateTimeOffset.UtcNow;
+
+            position.Buy(2.1531m, 620.70m, now, Guid.NewGuid());
+            position.Sell(2.1516m, 712.68m, Guid.NewGuid(), now);
+
+            Assert.Equal(0, position.NumberOfShares);
+            Assert.True(position.IsClosed);
+        }
+
+        [Fact]
         public void Sell_FractionalSharesLeavingResidueAboveThreshold_StaysOpen()
         {
             var position = NewPosition();
