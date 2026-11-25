@@ -201,7 +201,7 @@ type StockPositionSplit(id, aggregateId, ``when``, ratio:decimal) =
 module StockPosition =
 
     // fractional share rounding can leave dust behind, anything below this counts as fully closed
-    let closedShareThreshold = 0.001m
+    let closedShareThreshold = 0.01m
 
     let createInitialState (event: StockPositionOpened) =
         {

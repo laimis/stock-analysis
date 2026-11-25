@@ -96,7 +96,7 @@ namespace core.Stocks
         public decimal LastSellPrice { get; private set; }
         public int DaysSinceLastTransaction => (int)(DateTimeOffset.UtcNow - LastTransaction).TotalDays;
         // positions with fewer shares than this (fractional share rounding residue) are considered closed
-        public const decimal ClosedShareThreshold = 0.001m;
+        public const decimal ClosedShareThreshold = 0.01m;
         private readonly List<(decimal Shares, decimal Price)> _slots = new();
 
         private bool _positionCompleted;
