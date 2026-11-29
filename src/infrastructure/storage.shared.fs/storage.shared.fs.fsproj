@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <Compile Include="EventInfraAdjustments.fs" />
+    <Compile Include="EventTypeBinder.fs" />
     <Compile Include="StoredAggregateEvent.fs" />
     <Compile Include="IAggregateStorage.fs" />
     <Compile Include="IOutbox.fs" />
