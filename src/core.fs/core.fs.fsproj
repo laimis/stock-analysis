@@ -10,6 +10,7 @@
     <ItemGroup>
         <Compile Include="Shared.fs" />
         <Compile Include="Routines\Routine.fs" />
+        <Compile Include="Stocks\PendingStockPosition.fs" />
         <Compile Include="Accounts.fs" />
         <Compile Include="Stocks.fs" />
         <Compile Include="Stocks\StockList.fs" />

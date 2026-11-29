@@ -32,6 +32,7 @@
     <Compile Include="Options\OptionPositionTests.fs" />
     <Compile Include="Alerts\AlertsHandlerTests.fs" />
     <Compile Include="Routines\RoutineTests.fs" />
+    <Compile Include="Stocks\PendingStockPositionTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
