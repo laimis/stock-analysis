@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Compile Include="Shared\Core.fs" />
         <Compile Include="Shared.fs" />
         <Compile Include="Routines\Routine.fs" />
         <Compile Include="Stocks\PendingStockPosition.fs" />
@@ -76,7 +77,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\core\core.csproj"/>
+        <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     </ItemGroup>
 
 </Project>

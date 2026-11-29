@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\core.fs\core.fs.fsproj" />
-    <ProjectReference Include="..\..\core\core.csproj" />
     <ProjectReference Include="..\storage.shared.fs\storage.shared.fs.fsproj" />
   </ItemGroup>
 

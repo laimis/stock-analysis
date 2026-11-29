@@ -8,6 +8,21 @@ open System.Collections.Generic
 open System.Runtime.InteropServices
 open core.Shared
 
+[<Struct>]
+type Token =
+    val private symbol: string
+
+    new(symbol: string) =
+        if String.IsNullOrWhiteSpace(symbol) then
+            // argument order matches the C# version (message and param name are swapped there)
+            raise (ArgumentException("symbol", "Symbol cannot be blank"))
+        { symbol = symbol.ToUpper() }
+
+    member this.Value = this.symbol
+
+    static member op_Implicit(t: Token) : string = t.symbol
+    static member op_Implicit(s: string) : Token = Token(s)
+
 type ICryptoTransaction =
     abstract Id: Guid
     abstract When: DateTimeOffset
