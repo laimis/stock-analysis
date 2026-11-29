@@ -1,6 +1,6 @@
 import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {StockPosition} from "../../services/stocks.service";
-import {stockClosedPositionExportLink} from "../../services/links.service";
+import {stockPositionsExportLink} from "../../services/links.service";
 import {GetStockStrategies} from "../../services/utils";
 import { CurrencyPipe, DatePipe, DecimalPipe, NgClass, PercentPipe } from '@angular/common';
 import { TradingViewLinkComponent } from "src/app/shared/stocks/trading-view-link.component";
@@ -97,8 +97,8 @@ export class StockTradingClosedPositionsComponent {
         this.strategies.sort()
     }
 
-    getClosedPositionExportLink() {
-        return stockClosedPositionExportLink()
+    getPositionsExportLink() {
+        return stockPositionsExportLink()
     }
 
     matchesFilter(position: StockPosition) {
@@ -188,7 +188,7 @@ export class StockTradingClosedPositionsComponent {
 
     getRRSumForMonth(position: StockPosition) {
         const positions = this.getPositionsForMonth(this.getPropertyForSeperatorGrouping(position))
-        return positions.reduce((a, b) => a + b.rr, 0)
+        return positions.reduce((a, b) => a + (b.rr ?? 0), 0)
     }
 
     getProfitSumForMonth(position: StockPosition) {
@@ -249,11 +249,11 @@ export class StockTradingClosedPositionsComponent {
             case "closed":
                 return (a: StockPosition, b: StockPosition) => a.closed.localeCompare(b.closed)
             case "rr":
-                return (a: StockPosition, b: StockPosition) => a.rr - b.rr
+                return (a: StockPosition, b: StockPosition) => (a.rr ?? 0) - (b.rr ?? 0)
             case "profit":
                 return (a: StockPosition, b: StockPosition) => a.profit - b.profit
             case "gainPct":
-                return (a: StockPosition, b: StockPosition) => a.gainPct - b.gainPct
+                return (a: StockPosition, b: StockPosition) => (a.gainPct ?? 0) - (b.gainPct ?? 0)
             case "grade":
                 return (a: StockPosition, b: StockPosition) => (a.grade ?? "").localeCompare((b.grade ?? ""))
             case "ticker":

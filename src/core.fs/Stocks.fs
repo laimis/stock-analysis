@@ -781,16 +781,22 @@ type StockPositionWithCalculations(stockPosition:StockPositionState) =
             
     member this.AverageSaleCostPerShare = averageSaleCostPerShare
         
+    // realized return; only defined once the position is closed
     member this.GainPct =
-        match this.IsShort with
-        | true ->
-            match this.AverageSaleCostPerShare = 0m with
-            | true -> 0m
-            | false -> (this.AverageBuyCostPerShare - this.AverageSaleCostPerShare) / this.AverageSaleCostPerShare
+        match this.IsOpen with
+        | true -> None
         | false ->
-            match this.AverageBuyCostPerShare = 0m with
-            | true -> 0m
-            | false -> (this.AverageSaleCostPerShare - this.AverageBuyCostPerShare) / this.AverageBuyCostPerShare
+            let gainPct =
+                match this.IsShort with
+                | true ->
+                    match this.AverageSaleCostPerShare = 0m with
+                    | true -> 0m
+                    | false -> (this.AverageBuyCostPerShare - this.AverageSaleCostPerShare) / this.AverageSaleCostPerShare
+                | false ->
+                    match this.AverageBuyCostPerShare = 0m with
+                    | true -> 0m
+                    | false -> (this.AverageSaleCostPerShare - this.AverageBuyCostPerShare) / this.AverageBuyCostPerShare
+            Some gainPct
         
     member this.Transactions = transactions
         
@@ -824,16 +830,17 @@ type StockPositionWithCalculations(stockPosition:StockPositionState) =
         | [] -> None
         | _ -> liquidationSource |> List.last |> _.Price |> Some
         
+    // realized reward to risk; only defined once the position is closed
     member this.RR =
-        match this.RiskedAmount with
-        | None -> 0m
-        | Some riskedAmount when riskedAmount = 0m -> 0m
-        | Some riskedAmount ->
-            match this.Profit with
-            | x when x = 0m ->
-                // take the initial cost, and divide it by the risked amount
-                this.Cost / riskedAmount * -1m
-            | _ -> this.Profit / riskedAmount
+        match this.IsOpen with
+        | true -> None
+        | false ->
+            let rr =
+                match this.RiskedAmount with
+                | None -> 0m
+                | Some riskedAmount when riskedAmount = 0m -> 0m
+                | Some riskedAmount -> this.Profit / riskedAmount
+            Some rr
         
     member this.FirstStop() =
         let stopSets =

@@ -37,8 +37,8 @@ module private SummaryEmailPayload =
                     ticker = s.Ticker.Value
                     profit = formatCurrency s.Profit
                     profit_color = profitColor s.Profit
-                    rr = s.RR.ToString("F2", CultureInfo.InvariantCulture)
-                    gain_pct = formatPercent s.GainPct
+                    rr = s.RR |> Option.map (fun rr -> rr.ToString("F2", CultureInfo.InvariantCulture)) |> Option.defaultValue ""
+                    gain_pct = s.GainPct |> Option.map formatPercent |> Option.defaultValue ""
                     grade = s.Grade |> Option.map (fun g -> g.Value) |> Option.defaultValue ""
                     row_color = rowColor s.Profit
                 |}

@@ -56,14 +56,9 @@ type ExportTransactions =
         UserId: UserId
     }
     
-type ExportType =
-    | Open = 0
-    | Closed = 1
-    
 type ExportTrades =
     {
         UserId: UserId
-        ExportType: ExportType
     }
 
     
@@ -286,16 +281,9 @@ type StockPositionHandler(accounts:IAccountStorage,brokerage:IBrokerage,csvWrite
         | None -> return "User not found" |> ServiceError |> Error
         | _ ->
             let! stocks = storage.GetStockPositions query.UserId
-            
-            let filter =
-                match query.ExportType with
-                | ExportType.Open -> fun (s:StockPositionState) -> s.IsOpen
-                | ExportType.Closed -> _.IsClosed
-                | _ -> failwith "Unknown export type"
-                
+
             let sorted =
                 stocks
-                |> Seq.filter filter
                 |> Seq.map StockPositionWithCalculations
                 |> Seq.sortBy (fun x -> if x.Closed.IsSome then x.Closed.Value else x.Opened)
                 
@@ -890,7 +878,7 @@ type StockPositionHandler(accounts:IAccountStorage,brokerage:IBrokerage,csvWrite
                 
             let pricesWithStringAsKey = prices.Keys |> Seq.map (fun p -> p.Value, prices[p]) |> Map.ofSeq
             
-            let current = positions |> Array.sortByDescending _.RR
+            let current = positions |> Array.sortByDescending _.Profit
             
             let violations = Helpers.getViolations account positions pendingPositions prices |> Seq.toArray
             

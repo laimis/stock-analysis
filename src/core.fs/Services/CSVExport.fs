@@ -24,6 +24,7 @@ module CSVExport =
     let private numberOption culture (opt:decimal option) = opt |> Option.map (number culture) |> Option.defaultValue ""
     let private currency culture (value:decimal) = value.ToString(CURRENCY_FORMAT, culture)
     let private percent culture (value:decimal) = value.ToString(PERCENT_FORMAT, culture)
+    let private percentOption culture (opt:decimal option) = opt |> Option.map (percent culture) |> Option.defaultValue ""
     let private currencyOption culture (opt:decimal option) = opt |> Option.map (currency culture) |> Option.defaultValue ""
     let private date (value:DateTimeOffset) = value.ToString(DATE_FORMAT)
     let private dateOption (opt:DateTimeOffset option) = opt |> Option.map date |> Option.defaultValue ""
@@ -92,6 +93,7 @@ module CSVExport =
         {
             StrategyName:string
             Ticker:string
+            Status:string
             PositionType:string
             NumberOfShares:string
             Opened:string
@@ -104,7 +106,7 @@ module CSVExport =
             CompletedPositionCostPerShare:string
             StopPrice:string
             Cost:string
-            Profit:string
+            RealizedProfit:string
             ReturnPct:string
             RR:string
             InitialRiskedAmount:string
@@ -136,6 +138,7 @@ module CSVExport =
         {
             StrategyName = strategyName
             Ticker = t.Ticker.Value
+            Status = if t.IsClosed then "Closed" else "Open"
             PositionType = t.StockPositionType
             NumberOfShares = (if t.IsClosed then t.CompletedPositionShares else t.NumberOfShares) |> number culture
             Opened = t.Opened |> date
@@ -143,14 +146,14 @@ module CSVExport =
             DaysHeld = t.DaysHeld
             AverageBuyCostPerShare = t.AverageBuyCostPerShare |> number culture
             AverageSaleCostPerShare = t.AverageSaleCostPerShare |> number culture 
-            AverageCostPerShare = t.CompletedPositionCostPerShare |> number culture
+            AverageCostPerShare = t.AverageCostPerShare |> number culture
             LastSellCostPerShare = t.ClosePrice |> numberOption culture
             CompletedPositionCostPerShare = t.CompletedPositionCostPerShare |> number culture
             StopPrice = t.StopPrice  |> numberOption culture
             Cost = t.Cost |> number culture
-            Profit = t.Profit |> number culture
-            ReturnPct = t.GainPct |> percent culture
-            RR = t.RR |> number culture
+            RealizedProfit = t.Profit |> number culture
+            ReturnPct = t.GainPct |> percentOption culture
+            RR = t.RR |> numberOption culture
             InitialRiskedAmount = t.InitialRiskedAmount |> numberOption culture
             RiskAmount = t.RiskedAmount |> numberOption culture
             MaxDrawdown = maxDrawdown |> numberOption culture

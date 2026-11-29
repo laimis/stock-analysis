@@ -287,7 +287,11 @@ type TradingPerformance =
                 closedPositions
                 |> Seq.fold (fun perf position ->
                     
-                    gainStats.Push(position.GainPct |> float)
+                    // open positions (e.g. simulations not forced closed) have no realized return yet
+                    let gainPct = position.GainPct |> Option.defaultValue 0m
+                    let rr = position.RR |> Option.defaultValue 0m
+                    
+                    gainStats.Push(gainPct |> float)
                     
                     let gainPctStDev =
                         match gainStats.StandardDeviation with
@@ -299,9 +303,9 @@ type TradingPerformance =
                         NumberOfTrades = perf.NumberOfTrades + 1
                         TotalDaysHeld = perf.TotalDaysHeld + decimal(position.DaysHeld)
                         Profit = perf.Profit + position.Profit
-                        GainPctSum = perf.GainPctSum + position.GainPct
+                        GainPctSum = perf.GainPctSum + gainPct
                         GainPctStdDev = gainPctStDev 
-                        rrSum = perf.rrSum + position.RR
+                        rrSum = perf.rrSum + rr
                         CostSum = perf.CostSum + position.CompletedPositionCostPerShare * decimal(position.CompletedPositionShares)
                         EarliestDate = if position.Opened < perf.EarliestDate then position.Opened else perf.EarliestDate
                         LatestDate = if position.Closed.IsSome && position.Closed.Value > perf.LatestDate then position.Closed.Value else perf.LatestDate
@@ -345,7 +349,7 @@ type TradingPerformance =
                             
                         WinReturnPctTotal =
                             match position.Profit >= 0m with
-                            | true -> perf.WinReturnPctTotal + position.GainPct
+                            | true -> perf.WinReturnPctTotal + gainPct
                             | false -> perf.WinReturnPctTotal
                             
                         Losses = 
@@ -365,27 +369,27 @@ type TradingPerformance =
                             
                         WinMaxReturnPct =
                             match position.Profit >= 0m with
-                            | true -> Math.Max(perf.WinMaxReturnPct, position.GainPct)
+                            | true -> Math.Max(perf.WinMaxReturnPct, gainPct)
                             | false -> perf.WinMaxReturnPct
                             
                         LossMaxReturnPct =
                             match position.Profit < 0m with
-                            | true -> Math.Min(perf.LossMaxReturnPct, position.GainPct)
+                            | true -> Math.Min(perf.LossMaxReturnPct, gainPct)
                             | false -> perf.LossMaxReturnPct
                             
                         LossReturnPctTotal =
                             match position.Profit < 0m with
-                            | true -> perf.LossReturnPctTotal + position.GainPct
+                            | true -> perf.LossReturnPctTotal + gainPct
                             | false -> perf.LossReturnPctTotal
                             
                         WinRRTotal =
                             match position.Profit >= 0m with
-                            | true -> perf.WinRRTotal + position.RR
+                            | true -> perf.WinRRTotal + rr
                             | false -> perf.WinRRTotal
                             
                         LossRRTotal =
                             match position.Profit < 0m with
-                            | true -> perf.LossRRTotal + position.RR
+                            | true -> perf.LossRRTotal + rr
                             | false -> perf.LossRRTotal
                     }
                 ) { NumberOfTrades = 0

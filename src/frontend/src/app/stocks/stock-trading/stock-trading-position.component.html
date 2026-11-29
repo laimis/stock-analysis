@@ -106,11 +106,11 @@
             </div>
             <div class="col-md-3">
               <div class="stat-label">Profit Gain</div>
-              <div>{{ _position.gainPct | percent:'1.2-2' }}</div>
+              <div>{{ (_position.gainPct | percent:'1.2-2') ?? '—' }}</div>
             </div>
             <div class="col-md-3">
               <div class="stat-label">R/R</div>
-              <div>{{ _position.rr | number }}</div>
+              <div>{{ (_position.rr | number) ?? '—' }}</div>
             </div>
             <div class="col-md-3">
               <div class="stat-label">Chart</div>
