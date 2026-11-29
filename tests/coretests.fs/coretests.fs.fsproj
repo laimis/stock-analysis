@@ -31,6 +31,7 @@
     <Compile Include="Stocks\TradingPerformanceViewTests.fs" />
     <Compile Include="Options\OptionPositionTests.fs" />
     <Compile Include="Alerts\AlertsHandlerTests.fs" />
+    <Compile Include="Routines\RoutineTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

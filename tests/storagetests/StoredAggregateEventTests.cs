@@ -1,4 +1,5 @@
 using System;
+using core.Cryptos;
 using core.fs.Options;
 using core.Routines;
 using Newtonsoft.Json;
@@ -14,18 +15,42 @@ namespace storagetests
         [Fact]
         public void CoreEvent_RoundTrips()
         {
-            var original = new RoutineCreated(Guid.NewGuid(), Guid.NewGuid(), When, "description", "name", Guid.NewGuid());
+            var userId = Guid.NewGuid();
+            var original = new CryptoPurchased(Guid.NewGuid(), Guid.NewGuid(), When, userId, "BTC", 1.5m, 100m, "notes");
 
             var json = StoredAggregateEventModule.serializeEvent(original);
-            var restored = Assert.IsType<RoutineCreated>(StoredAggregateEventModule.deserializeEvent(json));
+            var restored = Assert.IsType<CryptoPurchased>(StoredAggregateEventModule.deserializeEvent(json));
 
-            Assert.Contains("\"$type\":\"core.Routines.RoutineCreated, core\"", json);
+            Assert.Contains("\"$type\":\"core.Cryptos.CryptoPurchased, core\"", json);
             Assert.Equal(original.Id, restored.Id);
             Assert.Equal(original.AggregateId, restored.AggregateId);
             Assert.Equal(original.When, restored.When);
-            Assert.Equal(original.Name, restored.Name);
-            Assert.Equal(original.Description, restored.Description);
-            Assert.Equal(original.UserId, restored.UserId);
+            Assert.Equal(userId, restored.UserId);
+            Assert.Equal("BTC", restored.Token);
+            Assert.Equal(1.5m, restored.Quantity);
+            Assert.Equal(100m, restored.DollarAmountSpent);
+            Assert.Equal("notes", restored.Notes);
+        }
+
+        [Fact]
+        public void RoutineEventStoredUnderCoreAssembly_Loads()
+        {
+            // shape of RoutineCreated as persisted when it lived in the C# core assembly
+            var id = Guid.NewGuid();
+            var aggregateId = Guid.NewGuid();
+            var userId = Guid.NewGuid();
+            var json = "{\"$type\":\"core.Routines.RoutineCreated, core\"," +
+                       $"\"Description\":\"desc\",\"Name\":\"name\",\"UserId\":\"{userId}\"," +
+                       $"\"Id\":\"{id}\",\"AggregateId\":\"{aggregateId}\",\"When\":\"2024-01-02T03:04:05+00:00\"}}";
+
+            var restored = Assert.IsType<RoutineCreated>(StoredAggregateEventModule.deserializeEvent(json));
+
+            Assert.Equal(id, restored.Id);
+            Assert.Equal(aggregateId, restored.AggregateId);
+            Assert.Equal(When, restored.When);
+            Assert.Equal("name", restored.Name);
+            Assert.Equal("desc", restored.Description);
+            Assert.Equal(userId, restored.UserId);
         }
 
         [Fact]
