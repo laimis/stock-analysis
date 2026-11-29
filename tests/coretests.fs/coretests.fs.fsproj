@@ -34,6 +34,7 @@
     <Compile Include="Routines\RoutineTests.fs" />
     <Compile Include="Stocks\PendingStockPositionTests.fs" />
     <Compile Include="Cryptos\OwnedCryptoTests.fs" />
+    <Compile Include="Accounts\UserTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
