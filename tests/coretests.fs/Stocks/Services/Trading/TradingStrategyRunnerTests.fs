@@ -68,8 +68,8 @@ let ``Basic test``() = task {
 
     position.IsClosed |> should equal true
     position.Profit |> should equal 137.3m
-    position.GainPct |> should equal 0.1373m
-    position.RR |> should equal 0.2746m
+    position.GainPct.Value |> should equal 0.1373m
+    position.RR.Value |> should equal 0.2746m
     maxDrawdown |> should equal 0m
     maxGain |> should equal 0.2m
     position.DaysHeld |> should equal 2
@@ -81,8 +81,8 @@ let ``Basic test``() = task {
 
     position.IsClosed |> should equal true
     position.Profit |> should equal 167m
-    position.GainPct |> should equal 0.167m
-    position.RR |> should equal 0.334m
+    position.GainPct.Value |> should equal 0.167m
+    position.RR.Value |> should equal 0.334m
     maxDrawdown |> should equal 0m
     maxGain |> should equal 0.2m
     position.DaysHeld |> should equal 2
@@ -107,8 +107,8 @@ let ``With portion size too small, still sells at RR levels``() =
     
     position.IsClosed |> should equal true
     position.Profit |> should equal 15
-    position.GainPct |> should equal 0.75m
-    position.RR |> should equal 1.5m
+    position.GainPct.Value |> should equal 0.75m
+    position.RR.Value |> should equal 1.5m
     maxDrawdown |> should equal 0m
     maxGain |> should equal 1m
     position.DaysHeld |> should equal 10
@@ -152,8 +152,8 @@ let ``With price falling, stop price exit executes``() =
     
     position.IsClosed |> should equal true
     position.Profit |> should equal -25
-    position.GainPct |> should equal -0.1m
-    position.RR |> should equal -1m
+    position.GainPct.Value |> should equal -0.1m
+    position.RR.Value |> should equal -1m
     position.DaysHeld |> should equal 5
     maxGain |> should equal 0m
     maxDrawdown |> should equal -0.1m
@@ -176,8 +176,8 @@ let ``With price falling, short position simulates profit taking``() =
     
     position.IsClosed |> should equal true
     position.Profit |> should equal 60
-    Math.Round(position.GainPct, 2) |> should equal 0.14m
-    position.RR |> should equal 2.4m
+    Math.Round(position.GainPct.Value, 2) |> should equal 0.14m
+    position.RR.Value |> should equal 2.4m
     position.DaysHeld |> should equal 3
     
     // mae and mfe are correctly calculated for shorts
@@ -205,8 +205,8 @@ let ``Close after fixed number of days, works``() =
     
     position.IsClosed |> should equal true
     position.Profit |> should equal 30
-    position.GainPct |> should equal 0.12m
-    position.RR |> should equal 1.2m
+    position.GainPct.Value |> should equal 0.12m
+    position.RR.Value |> should equal 1.2m
     position.DaysHeld |> should equal 6
     maxGain |> should equal 0.12m
     maxDrawdown |> should equal -0m
@@ -294,8 +294,8 @@ let ``Fixed number of days but with stop for a long position that's falling, res
     position.IsClosed |> should equal true
     position.DaysHeld |> should equal 6
     position.Profit |> should equal -30
-    position.GainPct |> should equal -0.12m
-    position.RR |> should equal -1.2m
+    position.GainPct.Value |> should equal -0.12m
+    position.RR.Value |> should equal -1.2m
     result.MaxGainPct |> should equal 0m
     result.MaxDrawdownPct |> should equal -0.12m
     
@@ -320,7 +320,7 @@ let ``Buy and Hold holds until the end of bars`` () =
     result.ForcedClosed |> should equal true
     position.DaysHeld |> should equal 10
     position.Profit |> should equal -50m
-    position.GainPct |> should equal -0.2m
-    position.RR |> should equal -2m
+    position.GainPct.Value |> should equal -0.2m
+    position.RR.Value |> should equal -2m
     result.MaxGainPct |> should equal 0m
     result.MaxDrawdownPct |> should equal -0.2m

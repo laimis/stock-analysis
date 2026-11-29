@@ -15,7 +15,7 @@ import { StockTradingSummaryComponent } from './stock-trading-summary.component'
 import { StockTradingChartsComponent } from './stock-trading-charts.component';
 import { StockViolationsComponent } from './stock-violations.component';
 import { StockTradingReviewComponent } from '../../stocks/stock-trading-review/stock-trading-review.component';
-import {stockOpenPositionExportLink} from "../../services/links.service";
+import {stockPositionsExportLink} from "../../services/links.service";
 import {GlobalService} from "../../services/global.service";
 import { ErrorDisplayComponent } from "src/app/shared/error-display/error-display.component";
 import { NgClass } from '@angular/common';
@@ -64,8 +64,8 @@ export class StockTradingDashboardComponent implements OnInit {
         this.loadEntries()
     }
 
-    getOpenPositionExportLink() {
-        return stockOpenPositionExportLink()
+    getPositionsExportLink() {
+        return stockPositionsExportLink()
     }
 
     matchesStrategyCheck(p: StockPosition, strategy: string) {

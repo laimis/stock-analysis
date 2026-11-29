@@ -56,9 +56,10 @@ export class TradingActualVsSimulatedPositionComponent {
             const bRecord = b as unknown as Record<string, Record<string, unknown>>;
             // we either use a and b directory or .position on a and b
             // depending on the sort column
-            const bSort = (bRecord.position[this.sortColumn] == null) ? bRecord[this.sortColumn] : bRecord.position[this.sortColumn];
-            const aSort = (aRecord.position[this.sortColumn] == null) ? aRecord[this.sortColumn] : aRecord.position[this.sortColumn];
-            
+            // position fields like rr/gainPct can be null for open positions, treat those as 0
+            const bSort = ((this.sortColumn in bRecord.position) ? bRecord.position[this.sortColumn] : bRecord[this.sortColumn]) ?? 0;
+            const aSort = ((this.sortColumn in aRecord.position) ? aRecord.position[this.sortColumn] : aRecord[this.sortColumn]) ?? 0;
+
             if (this.sortDirection == 'desc') {
                 return (bSort as number) - (aSort as number);
             } else {

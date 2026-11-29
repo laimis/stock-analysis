@@ -50,12 +50,12 @@ module PositionAnalysis =
         
         let pctToStop = position.PercentToStop bars.Last.Close
             
-        let rrOutcomeType = 
-            match position.RR with
+        let rrOutcomeType (rr:decimal) =
+            match rr with
             | p when p >= 1.0m -> OutcomeType.Positive
             | p when p < 0.0m -> OutcomeType.Negative
             | _ -> OutcomeType.Neutral
-            
+
         let barAtOpen = bars.TryFindByDate position.Opened
         let barsFromOpen =
             match barAtOpen with
@@ -109,8 +109,13 @@ module PositionAnalysis =
             AnalysisOutcome(PositionAnalysisKeys.StopLoss, OutcomeType.Neutral, stopLoss, ValueFormat.Currency, $"Stop loss is {stopLoss:C2}")
             AnalysisOutcome(PositionAnalysisKeys.AverageCost, OutcomeType.Neutral, Math.Round(position.AverageCostPerShare, 2), ValueFormat.Currency, $"Average cost per share is {position.AverageCostPerShare:C2}")
             AnalysisOutcome(PositionAnalysisKeys.PercentToStopLoss, (if pctToStop < 0.0m then OutcomeType.Neutral else OutcomeType.Negative), pctToStop, ValueFormat.Percentage, $"%% difference to stop loss {stopLoss} is {pctToStop}")
-            AnalysisOutcome(PositionAnalysisKeys.GainPct, (if position.GainPct >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), position.GainPct, ValueFormat.Percentage, $"{position.GainPct:P}")
-            AnalysisOutcome(PositionAnalysisKeys.RR, rrOutcomeType, Math.Round(position.RR, 2), ValueFormat.Number, $"{position.RR:N2}")
+            // realized gain and RR only exist once a position is closed
+            match position.GainPct with
+            | Some gainPct -> AnalysisOutcome(PositionAnalysisKeys.GainPct, (if gainPct >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), gainPct, ValueFormat.Percentage, $"{gainPct:P}")
+            | None -> ()
+            match position.RR with
+            | Some rr -> AnalysisOutcome(PositionAnalysisKeys.RR, rrOutcomeType rr, Math.Round(rr, 2), ValueFormat.Number, $"{rr:N2}")
+            | None -> ()
             AnalysisOutcome(PositionAnalysisKeys.Profit, (if position.Profit >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), position.Profit, ValueFormat.Currency, $"{position.Profit}")
             AnalysisOutcome(PositionAnalysisKeys.UnrealizedProfit, (if unrealizedProfit >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), unrealizedProfit, ValueFormat.Currency, $"{unrealizedProfit}")
             AnalysisOutcome(PositionAnalysisKeys.UnrealizedGain, (if unrealizedGainPct >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), unrealizedGainPct, ValueFormat.Percentage, $"{unrealizedGainPct:P}")

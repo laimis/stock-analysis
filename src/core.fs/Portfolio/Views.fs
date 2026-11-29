@@ -155,7 +155,7 @@ type TradingPerformanceContainerView(inputPositions:StockPositionWithCalculation
         |> Array.iter (fun window ->
             let date = window |> Array.last |> _.Closed.Value
             
-            let avg = window |> Array.averageBy _.RR
+            let avg = window |> Array.averageBy (fun t -> t.RR |> Option.defaultValue 0m)
             rrMovingAverage.Add(date,avg)
             
             let profit = window |> Array.sumBy _.Profit
@@ -209,7 +209,7 @@ type TradingPerformanceContainerView(inputPositions:StockPositionWithCalculation
                 generateHistogramDataContainer
                     label
                     trades
-                    (_.RR)
+                    (fun t -> t.RR |> Option.defaultValue 0m)
                     10
                     true
                     zeroLineAnnotationVertical
@@ -222,7 +222,7 @@ type TradingPerformanceContainerView(inputPositions:StockPositionWithCalculation
                 generateHistogramDataContainer
                     label
                     trades
-                    (_.GainPct)
+                    (fun t -> t.GainPct |> Option.defaultValue 0m)
                     40
                     true
                     zeroLineAnnotationVertical
@@ -231,7 +231,7 @@ type TradingPerformanceContainerView(inputPositions:StockPositionWithCalculation
         trades |> Seq.sortBy _.Profit |> Seq.iteri (fun i p -> profitByIndex.Add(i.ToString(), p.Profit) |> ignore)
         
         let rrByIndex = ChartDataPointContainer<decimal>("RR", DataPointChartType.Column)
-        trades |> Seq.sortBy _.RR |> Seq.iteri (fun i p -> rrByIndex.Add(i.ToString(), p.RR) |> ignore)
+        trades |> Seq.sortBy _.RR |> Seq.iteri (fun i p -> rrByIndex.Add(i.ToString(), p.RR |> Option.defaultValue 0m) |> ignore)
         
         [
             equityCurve

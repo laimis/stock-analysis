@@ -22,19 +22,11 @@ type PortfolioController(stockPositionHandler: StockPositionHandler, optionsHand
     member this.PortfolioHoldings() : Task<ActionResult> =
         this.OkOrError(stockPositionHandler.Handle({PortfolioHoldingsQuery.UserId = this.User.Identifier()}))
 
-    [<HttpGet("stockpositions/export/closed")>]
-    member this.ExportClosed() : Task<ActionResult> =
-        this.GenerateExport(
-            stockPositionHandler.Handle(
-                {ExportTrades.UserId = this.User.Identifier(); ExportType = ExportType.Closed}
-            )
-        )
-
-    [<HttpGet("stockpositions/export/open")>]
+    [<HttpGet("stockpositions/export")>]
     member this.ExportTrades() : Task<ActionResult> =
         this.GenerateExport(
             stockPositionHandler.Handle(
-                {ExportTrades.UserId = this.User.Identifier(); ExportType = ExportType.Open}
+                {ExportTrades.UserId = this.User.Identifier()}
             )
         )
 

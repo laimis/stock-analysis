@@ -54,7 +54,7 @@ export class SummaryComponent implements OnInit {
     }
 
     closedPositionRR(): number {
-        return this.result.closedStocks.reduce((acc, cur) => acc + cur.rr, 0)
+        return this.result.closedStocks.reduce((acc, cur) => acc + (cur.rr ?? 0), 0)
     }
 
     periodTitle(): string {

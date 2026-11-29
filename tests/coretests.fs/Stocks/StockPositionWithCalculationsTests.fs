@@ -43,11 +43,11 @@ let ``ClosePrice is accurate`` () =
 
 [<Fact>]
 let ``RR is accurate`` () =
-    Assert.Equal(1.33m, positionWithStop.RR, 2);
+    Assert.Equal(1.33m, positionWithStop.RR.Value, 2);
 
 [<Fact>]
 let ``GainPct is accurate`` () =
-     Assert.Equal(0.185m, position.GainPct, 2);
+     Assert.Equal(0.185m, position.GainPct.Value, 2);
 
 [<Fact>]
 let ``First Buy Cost Accurate`` () =
@@ -72,7 +72,7 @@ let ``Short Close Price is accurate`` () =
     
 [<Fact>]
 let ``Short GainPct is accurate`` () =
-    Assert.Equal(0.18m, shortPosition.GainPct, 2)
+    Assert.Equal(0.18m, shortPosition.GainPct.Value, 2)
     
 [<Fact>]
 let ``Short Open Price Accurate`` () =
@@ -205,7 +205,7 @@ let ``Multiple buys average cost correct`` () =
     withCalculation.DaysHeld |> should equal 0
     withCalculation.Profit |> should equal 1
     
-    Assert.Equal(0.04m, withCalculation.GainPct, 2)
+    Assert.Equal(0.04m, withCalculation.GainPct.Value, 2)
     
 [<Fact>]
 let ``Sell creates PL Transactions`` () =
@@ -304,3 +304,39 @@ let ``Cost at risk based on stop is accurate for short positions``() =
         |> StockPositionWithCalculations
         
     afterStopMove.CostAtRiskBasedOnStopPrice.Value |> should equal 0m
+
+[<Fact>]
+let ``Open position has no GainPct or RR`` () =
+    let position =
+        StockPosition.openLong ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 10m 30m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.setStop (Some 28m) (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPositionWithCalculations
+        
+    position.GainPct |> should equal None
+    position.RR |> should equal None
+    
+[<Fact>]
+let ``Partially sold open position has no GainPct or RR`` () =
+    let position =
+        StockPosition.openLong ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 10m 30m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.setStop (Some 28m) (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.sell 5m 35m (DateTimeOffset.Parse("2020-02-01"))
+        |> StockPositionWithCalculations
+        
+    position.Profit |> should equal 25m
+    position.GainPct |> should equal None
+    position.RR |> should equal None
+    
+[<Fact>]
+let ``Closed breakeven position has zero RR`` () =
+    let position =
+        StockPosition.openLong ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 10m 30m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.setStop (Some 28m) (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.sell 10m 30m (DateTimeOffset.Parse("2020-02-01"))
+        |> StockPositionWithCalculations
+        
+    position.RR |> should equal (Some 0m)
+    position.GainPct |> should equal (Some 0m)

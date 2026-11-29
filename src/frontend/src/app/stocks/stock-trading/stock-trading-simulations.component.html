@@ -95,7 +95,7 @@
                   <td>{{ result.position.profit - trade.position.profit | currency }}</td>
                   <td>{{ result.position.gainPct | percent }}</td>
                   <td>{{ $safeNavigationMigration(trade?.position?.gainPct) | percent }}</td>
-                  <td>{{ result.position.gainPct - (trade?.position?.gainPct ?? 0) | percent }}</td>
+                  <td>{{ (result.position.gainPct ?? 0) - (trade?.position?.gainPct ?? 0) | percent }}</td>
                 </tr>
               }
             </tbody>

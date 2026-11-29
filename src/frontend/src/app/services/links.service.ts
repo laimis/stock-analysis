@@ -23,8 +23,8 @@ export function stockPendingPositionExportLink() {
     return '/api/stocks/pendingpositions/export'
 }
 
-export function stockOpenPositionExportLink() {
-    return '/api/portfolio/stockpositions/export/open'
+export function stockPositionsExportLink() {
+    return '/api/portfolio/stockpositions/export'
 }
 
 export function optionTransactionsExportLink() {
@@ -33,8 +33,4 @@ export function optionTransactionsExportLink() {
 
 export function optionClosedPositionExportLink() {
     return '/api/options/export/closed'
-}
-
-export function stockClosedPositionExportLink() {
-    return '/api/portfolio/stockpositions/export/closed'
 }
