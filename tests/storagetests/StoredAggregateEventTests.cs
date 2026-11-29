@@ -13,7 +13,7 @@ namespace storagetests
         private static readonly DateTimeOffset When = new(2024, 1, 2, 3, 4, 5, TimeSpan.Zero);
 
         [Fact]
-        public void CoreEvent_RoundTrips()
+        public void MovedCoreEvent_RoundTrips_AndLoadsFromLegacyAssemblyName()
         {
             var userId = Guid.NewGuid();
             var original = new CryptoPurchased(Guid.NewGuid(), Guid.NewGuid(), When, userId, "BTC", 1.5m, 100m, "notes");
@@ -21,7 +21,7 @@ namespace storagetests
             var json = StoredAggregateEventModule.serializeEvent(original);
             var restored = Assert.IsType<CryptoPurchased>(StoredAggregateEventModule.deserializeEvent(json));
 
-            Assert.Contains("\"$type\":\"core.Cryptos.CryptoPurchased, core\"", json);
+            Assert.Contains("\"$type\":\"core.Cryptos.CryptoPurchased, core.fs\"", json);
             Assert.Equal(original.Id, restored.Id);
             Assert.Equal(original.AggregateId, restored.AggregateId);
             Assert.Equal(original.When, restored.When);
@@ -30,6 +30,12 @@ namespace storagetests
             Assert.Equal(1.5m, restored.Quantity);
             Assert.Equal(100m, restored.DollarAmountSpent);
             Assert.Equal("notes", restored.Notes);
+
+            // same event as persisted before it moved out of the C# core assembly
+            var legacyJson = json.Replace(", core.fs\"", ", core\"");
+            var legacy = Assert.IsType<CryptoPurchased>(StoredAggregateEventModule.deserializeEvent(legacyJson));
+            Assert.Equal(original.Id, legacy.Id);
+            Assert.Equal(100m, legacy.DollarAmountSpent);
         }
 
         [Fact]
