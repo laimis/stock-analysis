@@ -109,15 +109,6 @@ type BrokerageOrderDurationConverter() =
     override this.Read(reader: byref<Utf8JsonReader>, typeToConvert: Type, options: JsonSerializerOptions) =
         BrokerageOrderDuration.FromString(reader.GetString())
 
-type PositionEventTypeConverter() =
-    inherit JsonConverter<PositionEventType>()
-    
-    override this.Read(reader: byref<Utf8JsonReader>, typeToConvert: Type, options: JsonSerializerOptions) =
-        PositionEventType(reader.GetString())
-    
-    override this.Write(writer: Utf8JsonWriter, value: PositionEventType, options: JsonSerializerOptions) =
-        writer.WriteStringValue(value.Value)
-
 type ChartAnnotationLineTypeConverter() =
     inherit GenericConverterWithToString<ChartAnnotationLineType>()
     
