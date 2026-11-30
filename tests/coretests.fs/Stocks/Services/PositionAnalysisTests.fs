@@ -116,6 +116,23 @@ let ``Stop price set, percent to stop matches stop level``() =
     outcomes |> Seq.exists (fun o -> o.Key = PositionAnalysis.PositionAnalysisKeys.PercentToStopLoss && o.Value > 0m) |> should equal true
     
 [<Fact>]
+let ``Short position unrealized gain is positive when price falls`` () =
+
+    let _, bars, orders = createTestData()
+
+    let outcomes =
+        StockPosition.openShort (Ticker("SHEL")) bars.First.Date
+        |> StockPosition.sell 10m (bars.Last.Close * 2m) bars.First.Date
+        |> StockPosition.setStop (Some (bars.Last.Close * 3m)) bars.First.Date
+        |> StockPositionWithCalculations
+        |> fun position -> PositionAnalysis.generate position bars orders
+
+    let value key = outcomes |> Seq.find (fun o -> o.Key = key) |> _.Value
+
+    value PositionAnalysis.PositionAnalysisKeys.UnrealizedGain |> should equal 0.5m
+    value PositionAnalysis.PositionAnalysisKeys.TotalReturn |> should equal (10m * bars.Last.Close)
+
+[<Fact>]
 let ``Stop price set, for short position, percent to stop matches stop level`` () =
     
     let _, bars, _ = createTestData()

@@ -780,6 +780,10 @@ type StockPositionWithCalculations(stockPosition:StockPositionState) =
     member this.AverageBuyCostPerShare = averageBuyCostPerShare
             
     member this.AverageSaleCostPerShare = averageSaleCostPerShare
+
+    // cost of every share ever acquired, including those already liquidated; positive for shorts as well
+    member this.TotalAcquiredCost =
+        acquisitionSource |> List.sumBy (fun x -> (x.NumberOfShares |> abs) * x.Price)
         
     // realized return; only defined once the position is closed
     member this.GainPct =

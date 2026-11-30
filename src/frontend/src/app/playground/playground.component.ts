@@ -19,13 +19,13 @@ import {CanvasJSAngularChartsModule} from "@canvasjs/angular-charts";
 import {ErrorDisplayComponent} from "../shared/error-display/error-display.component";
 
 
-function unrealizedProfit(position: StockPosition, quote: StockQuote) {
+function totalReturn(position: StockPosition, quote: StockQuote) {
     return position.profit + (quote.price - position.averageCostPerShare) * position.numberOfShares
 }
 
 function createProfitScatter(entries: StockPosition[], quotes: Record<string, StockQuote>) {
     const mapped = entries.map(p => {
-        return {x: p.daysHeld, y: unrealizedProfit(p, quotes[p.ticker]), label: p.ticker}
+        return {x: p.daysHeld, y: totalReturn(p, quotes[p.ticker]), label: p.ticker}
     })
 
     return {

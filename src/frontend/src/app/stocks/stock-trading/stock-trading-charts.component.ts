@@ -33,18 +33,23 @@ function unrealizedProfit(position: StockPosition, quote: StockQuote | undefined
     if (!quote) {
         return 0;
     }
-    return position.profit + (quote.price - position.averageCostPerShare) * position.numberOfShares;
+    return (quote.price - position.averageCostPerShare) * position.numberOfShares;
 }
 
-function createUnrealizedProfitChart(entries: StockPosition[], quotes: Record<string, StockQuote>) {
+// realized profit (including dividends and fees) plus unrealized profit
+function totalReturn(position: StockPosition, quote: StockQuote | undefined): number {
+    return position.profit + unrealizedProfit(position, quote);
+}
+
+function createTotalReturnChart(entries: StockPosition[], quotes: Record<string, StockQuote>) {
     const mapped = entries.map(p => {
         const quote = quotes[p.ticker];
-        const profit = unrealizedProfit(p, quote);
+        const profit = totalReturn(p, quote);
         return {
             x: p.daysHeld,
             y: profit,
             label: p.ticker,
-            toolTipContent: `<strong>${p.ticker}</strong><br/>Days Held: ${p.daysHeld}<br/>Unrealized Gain: $${profit.toFixed(2)}`,
+            toolTipContent: `<strong>${p.ticker}</strong><br/>Days Held: ${p.daysHeld}<br/>Total Return: $${profit.toFixed(2)}`,
             indexLabel: '{label}',
             indexLabelFontSize: 12,
         };
@@ -55,7 +60,7 @@ function createUnrealizedProfitChart(entries: StockPosition[], quotes: Record<st
         exportEnabled: true,
         zoomEnabled: true,
         title: {
-            text: "Unrealized Profit vs Days Held",
+            text: "Total Return vs Days Held",
             fontSize: 20
         },
         axisX: {
@@ -83,7 +88,7 @@ function createUnrealizedProfitChart(entries: StockPosition[], quotes: Record<st
     };
 }
 
-function unrealizedRR(p: StockPosition, quote: StockQuote | undefined): number {
+function totalRR(p: StockPosition, quote: StockQuote | undefined): number {
     if (!quote) {
         return 0;
     }
@@ -140,7 +145,7 @@ function createDaysHeldVsGainPercentChart(positions: StockPosition[], quotes: Re
 }
 
 function createProfitDistributionChart(positions: StockPosition[], quotes: Record<string, StockQuote>) {
-    const profitData = positions.map(position => unrealizedProfit(position, quotes[position.ticker]));
+    const profitData = positions.map(position => totalReturn(position, quotes[position.ticker]));
 
     const { histogramData, min, max, interval } = generateHistogramData(profitData, 10);
 
@@ -149,7 +154,7 @@ function createProfitDistributionChart(positions: StockPosition[], quotes: Recor
         exportEnabled: true,
         zoomEnabled: true,
         title: {
-            text: "Unrealized Profit Distribution",
+            text: "Total Return Distribution",
             fontSize: 20
         },
         axisX: {
@@ -303,9 +308,9 @@ function createUnrealizedGainPercentageDistributionChart(positions: StockPositio
     };
 }
 
-function createUnrealizedRRDistributionChart(positions: StockPosition[], quotes: Record<string, StockQuote>) {
-    // Calculate unrealized RR for each position
-    const rrData = positions.map(position => unrealizedRR(position, quotes[position.ticker]));
+function createTotalRRDistributionChart(positions: StockPosition[], quotes: Record<string, StockQuote>) {
+    // Calculate total (realized + unrealized) RR for each position
+    const rrData = positions.map(position => totalRR(position, quotes[position.ticker]));
 
     const { histogramData, min, max, interval } = generateHistogramData(rrData, 10);
 
@@ -314,7 +319,7 @@ function createUnrealizedRRDistributionChart(positions: StockPosition[], quotes:
         exportEnabled: true,
         zoomEnabled: true,
         title: {
-            text: "Unrealized RR Distribution",
+            text: "Total RR Distribution",
             fontSize: 20
         },
         axisX: {
@@ -454,9 +459,8 @@ function createProfitByStrategyChart(positions: StockPosition[], quotes: Record<
             .forEach(label => {
                 const current = strategyProfits.get(label.value) || { realized: 0, unrealized: 0 };
                 const quote = quotes[position.ticker];
-                const totalProfit = unrealizedProfit(position, quote);
                 const realizedProfit = position.profit;
-                const unrealizedProfitAmt = totalProfit - realizedProfit;
+                const unrealizedProfitAmt = unrealizedProfit(position, quote);
                 
                 strategyProfits.set(label.value, {
                     realized: current.realized + realizedProfit,
@@ -516,7 +520,7 @@ function createRealizedVsUnrealizedProfitChart(positions: StockPosition[], quote
     const chartData = positions.map(position => {
         const realizedProfit = position.profit;
         const quote = quotes[position.ticker];
-        const unrealizedProfitAmt = unrealizedProfit(position, quote) - realizedProfit;
+        const unrealizedProfitAmt = unrealizedProfit(position, quote);
         return {
             label: position.ticker,
             realized: realizedProfit,
@@ -707,7 +711,7 @@ function createPositionsByGainsChart(positions: StockPosition[], quotes: Record<
         const quote = quotes[position.ticker];
         return {
             ...position,
-            unrealizedGain: unrealizedProfit(position, quote) - position.profit
+            unrealizedGain: unrealizedProfit(position, quote)
         };
     });
     const sortedPositions = [...positionsWithGains].sort((a, b) => a.unrealizedGain - b.unrealizedGain);
@@ -816,13 +820,13 @@ export class StockTradingChartsComponent {
                 createPositionsByMarketValueChart(filteredPositions, this._quotes),
                 createPositionLabelsPieChart(filteredPositions),
                 createProfitByStrategyChart(filteredPositions, this._quotes),
-                createUnrealizedProfitChart(filteredPositions, this._quotes),
+                createTotalReturnChart(filteredPositions, this._quotes),
                 createDaysHeldVsGainPercentChart(filteredPositions, this._quotes),
                 createStopPriceDistanceChart(filteredPositions, this._quotes),
                 createPositionsByGainsChart(filteredPositions, this._quotes),
                 createRealizedVsUnrealizedProfitChart(filteredPositions, this._quotes),
                 createUnrealizedGainPercentageDistributionChart(filteredPositions, this._quotes),
-                createUnrealizedRRDistributionChart(filteredPositions, this._quotes),
+                createTotalRRDistributionChart(filteredPositions, this._quotes),
                 createProfitDistributionChart(filteredPositions, this._quotes),
                 createDaysHeldDistributionChart(filteredPositions),
             ]

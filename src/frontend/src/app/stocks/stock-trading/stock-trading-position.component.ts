@@ -428,7 +428,7 @@ export class StockTradingPositionComponent {
         return this.quote.price
     }
 
-    getUnrealizedProfit() {
+    getTotalReturn() {
         if (!this.quote) {
             return null
         }
@@ -440,7 +440,8 @@ export class StockTradingPositionComponent {
         if (!this.quote) {
             return null
         }
-        return (this.quote.price - this._position.averageCostPerShare) / this._position.averageCostPerShare
+        const gain = (this.quote.price - this._position.averageCostPerShare) / this._position.averageCostPerShare
+        return this._position.isShort ? -gain : gain
     }
 
     protected readonly toggleVisuallyHidden = toggleVisuallyHidden;

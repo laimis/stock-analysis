@@ -1044,6 +1044,7 @@ export interface StockPosition {
     averageBuyCostPerShare: number,
     averageCostPerShare: number,
     averageSaleCostPerShare: number,
+    totalAcquiredCost: number,
     closed: string,
     cost: number,
     completedPositionShares: number,

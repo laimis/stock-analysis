@@ -20,7 +20,7 @@ module PositionAnalysis =
         let StopLoss = "StopLoss"
         let RR = "RR"
         let Profit = "Profit"
-        let UnrealizedProfit = "UnrealizedProfit"
+        let TotalReturn = "TotalReturn"
         let UnrealizedGain = "UnrealizedGain"
         let Price = "Price"
         let RiskAmount = "RiskedAmount"
@@ -85,8 +85,10 @@ module PositionAnalysis =
             orders
             |> Array.exists (fun (o:StockOrder) -> o.IsSellOrder && o.Ticker = position.Ticker)
             
-        let unrealizedProfit =  position.Profit + position.NumberOfShares * (bars.Last.Close - position.AverageCostPerShare)
-        let unrealizedGainPct = (bars.Last.Close - position.AverageCostPerShare) / position.AverageCostPerShare
+        let totalReturn = position.Profit + position.NumberOfShares * (bars.Last.Close - position.AverageCostPerShare)
+        let unrealizedGainPct =
+            let gain = (bars.Last.Close - position.AverageCostPerShare) / position.AverageCostPerShare
+            if position.IsShort then -gain else gain
         
         let multipleBarOutcomes = MultipleBarPriceAnalysis.run bars
         let sma20 = multipleBarOutcomes |> Seq.find (fun o -> o.Key = MultipleBarPriceAnalysis.MultipleBarOutcomeKeys.SimpleMovingAverage(20)) |> _.Value
@@ -117,7 +119,7 @@ module PositionAnalysis =
             | Some rr -> AnalysisOutcome(PositionAnalysisKeys.RR, rrOutcomeType rr, Math.Round(rr, 2), ValueFormat.Number, $"{rr:N2}")
             | None -> ()
             AnalysisOutcome(PositionAnalysisKeys.Profit, (if position.Profit >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), position.Profit, ValueFormat.Currency, $"{position.Profit}")
-            AnalysisOutcome(PositionAnalysisKeys.UnrealizedProfit, (if unrealizedProfit >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), unrealizedProfit, ValueFormat.Currency, $"{unrealizedProfit}")
+            AnalysisOutcome(PositionAnalysisKeys.TotalReturn, (if totalReturn >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), totalReturn, ValueFormat.Currency, $"{totalReturn}")
             AnalysisOutcome(PositionAnalysisKeys.UnrealizedGain, (if unrealizedGainPct >= 0.0m then OutcomeType.Positive else OutcomeType.Negative), unrealizedGainPct, ValueFormat.Percentage, $"{unrealizedGainPct:P}")
             AnalysisOutcome(PositionAnalysisKeys.RiskAmount, OutcomeType.Neutral, (if position.RiskedAmount.IsSome then position.RiskedAmount.Value else 0.0m), ValueFormat.Currency, $"Risk amount is {position.RiskedAmount:C2}")
             AnalysisOutcome(PositionAnalysisKeys.DaysHeld, OutcomeType.Neutral, position.DaysHeld, ValueFormat.Number, $"Days held: {position.DaysHeld}")
@@ -204,13 +206,13 @@ module PositionAnalysis =
             AnalysisOutcomeEvaluation(
                 $"Opened in the last {recentlyOpenThreshold.TotalDays |> int} days",
                 OutcomeType.Neutral,
-                PositionAnalysisKeys.UnrealizedProfit,
+                PositionAnalysisKeys.TotalReturn,
                 tickerOutcomes |> TickerOutcomes.filter [ (fun o -> o.Key = PositionAnalysisKeys.DaysHeld && o.Value <= decimal recentlyOpenThreshold.TotalDays) ]
             )
             AnalysisOutcomeEvaluation(
                 $"Opened in the last {withinTwoWeeksThreshold.TotalDays |> int} days",
                 OutcomeType.Neutral,
-                PositionAnalysisKeys.UnrealizedProfit,
+                PositionAnalysisKeys.TotalReturn,
                 tickerOutcomes |> TickerOutcomes.filter [ (fun o -> o.Key = PositionAnalysisKeys.DaysHeld && o.Value <= decimal withinTwoWeeksThreshold.TotalDays) ]
             )
             AnalysisOutcomeEvaluation(
@@ -250,16 +252,16 @@ module PositionAnalysis =
                 PositionAnalysisKeys.DaysHeld,
                 tickerOutcomes |> TickerOutcomes.filter [
                     (fun o -> o.Key = PositionAnalysisKeys.DaysHeld && o.Value <= decimal recentlyOpenThreshold.TotalDays)
-                    (fun o -> o.Key = PositionAnalysisKeys.UnrealizedProfit && o.Value > 0m)
+                    (fun o -> o.Key = PositionAnalysisKeys.TotalReturn && o.Value > 0m)
                 ]
             )
             AnalysisOutcomeEvaluation(
                 "Recent but negative profit",
                 OutcomeType.Negative,
-                PositionAnalysisKeys.UnrealizedProfit,
+                PositionAnalysisKeys.TotalReturn,
                 tickerOutcomes |> TickerOutcomes.filter [
                     (fun o -> o.Key = PositionAnalysisKeys.DaysHeld && o.Value <= decimal withinTwoWeeksThreshold.TotalDays)
-                    (fun o -> o.Key = PositionAnalysisKeys.UnrealizedProfit && o.Value < 0m)
+                    (fun o -> o.Key = PositionAnalysisKeys.TotalReturn && o.Value < 0m)
                 ]
             )
             AnalysisOutcomeEvaluation(
