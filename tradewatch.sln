@@ -15,7 +15,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "infrastructuretests", "infr
 EndProject
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "testutils", "tests\testutils\testutils.fsproj", "{B2CCE899-C696-489E-A267-BD2A3D8972D2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "clienttests", "tests\infrastructuretests\clienttests\clienttests.csproj", "{C1848435-5966-4F9A-AAC2-28EB122C28CC}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "clienttests", "tests\infrastructuretests\clienttests\clienttests.fsproj", "{C1848435-5966-4F9A-AAC2-28EB122C28CC}"
 EndProject
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "csvparsertests", "tests\infrastructuretests\csvparsertests\csvparsertests.fsproj", "{CF876311-D1F1-4B78-9459-F24FD75B22B5}"
 EndProject
