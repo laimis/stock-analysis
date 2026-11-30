@@ -593,6 +593,7 @@ function createPositionsByCostChart(positions: StockPosition[]) {
         },
         axisY: {
             title: "Cost",
+            includeZero: true,
             gridThickness: 0.1,
             titleFontSize: 12,
             labelFontSize: 10,
@@ -691,6 +692,7 @@ function createPositionsByMarketValueChart(positions: StockPosition[], quotes: R
         },
         axisY: {
             title: "Market Value",
+            includeZero: true,
             gridThickness: 0.1,
             titleFontSize: 12,
             labelFontSize: 10,
