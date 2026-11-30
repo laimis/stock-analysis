@@ -1,36 +1,33 @@
 # NGTDTrading - AI Coding Agent Instructions
 
 ## Project Overview
-Nightingale Trading (aka NGTDTrading) is a stock, options, and crypto portfolio tracking application built with a **hybrid F#/C# architecture**. The system uses **event sourcing** for data persistence with PostgreSQL. The goal is to eventually eliminate the C# components, migrating all business logic to F# for improved type safety and maintainability. All new code should be written in F# unless there is a compelling reason to use C#.
+Nightingale Trading (aka NGTDTrading) is a stock, options, and crypto portfolio tracking application built in **F#** on .NET with an Angular frontend. The system uses **event sourcing** for data persistence with PostgreSQL. All .NET code, including tests, is F#; write new code in F#.
 
 ## Architecture
 
 ### Onion Architecture
 This project follows **onion architecture**. Dependencies always point inward — outer layers depend on inner layers, never the reverse:
 
-1. **Core** (`src/core`, `src/core.fs`) — innermost ring; zero dependencies on infrastructure or web. Defines domain types, aggregates, events, and **port interfaces** (under `src/core.fs/Adapters/`) that outer layers must implement.
-2. **Infrastructure** (`src/infrastructure/*`) — middle ring; implements the core's port interfaces. Each infra project depends only on `core.fs`/`core`, never on other infra projects (except `storage.shared.fs` as a shared utility). Includes storage, email, SMS, brokerage clients, SEC, CSV parsing, etc.
+1. **Core** (`src/core.fs`) — innermost ring; zero dependencies on infrastructure or web. Defines domain types, aggregates, events, and **port interfaces** (under `src/core.fs/Adapters/`) that outer layers must implement.
+2. **Infrastructure** (`src/infrastructure/*`) — middle ring; implements the core's port interfaces. Each infra project depends only on `core.fs`, never on other infra projects (except `storage.shared.fs` as a shared utility). Includes storage, email, SMS, brokerage clients, SEC, CSV parsing, etc.
 3. **Composition Root** (`src/infrastructure/di.fs`) — wires all infra implementations to core interfaces via DI; the only place allowed to reference all infra projects simultaneously.
-4. **Web / Entry Point** (`src/web.fs`) — outermost ring; references only `core.fs` (for types/interfaces), `core` (transitional), `di.fs` (for DI wiring), and `web.interop`. Must **not** reference individual infra projects directly.
+4. **Web / Entry Point** (`src/web.fs`) — outermost ring; references only `core.fs` (for types/interfaces) and `di.fs` (for DI wiring). Must **not** reference individual infra projects directly.
 
 > When adding new features: define interfaces in `core.fs/Adapters/`, implement them in the appropriate `infrastructure/` project, register in `di.fs`, and consume via the interface in `web.fs` or `core.fs` handlers.
 
-### Polyglot .NET Structure
-- **C# Components**: Domain aggregates, events, infrastructure adapters (in `src/core`)
-- **F# Components**: Domain aggregates, events, Business logic, handlers, services, type-safe domain modeling (in `src/core.fs`)
+### Structure
+- **Core (F#)**: Domain aggregates, events, business logic, handlers, services, type-safe domain modeling (in `src/core.fs`)
 - **Frontend**: Angular 20+ with TypeScript (in `src/frontend`)
 - **Host**: ASP.NET Core 10.0 web application (in `src/web.fs`)
 
 ### Key Projects
 ```
-src/core           → C# domain aggregates (OwnedStock, StockList, etc.)
 src/core.fs        → F# domain aggregates, business logic and handlers, app services
 src/web.fs         → ASP.NET Core API and hosting
 src/frontend       → Angular SPA
 src/infrastructure → External service integrations (storage, APIs, messaging, emails)
 src/studies        → F# data analysis and backtesting scripts
-src/migrations     → F# database migration utilities
-tests/*            → xUnit test projects for C# and F# code
+tests/*            → xUnit test projects (F#)
 ```
 
 ## Critical Patterns
@@ -55,11 +52,10 @@ tests/*            → xUnit test projects for C# and F# code
 - Never modify state directly; always emit events through `Apply()`
 - When writing F# code, avoid using mutable state; prefer pure functions and immutable data structures
 
-### Dependency Injection (src/infrastructure/di/DIHelper.cs)
+### Dependency Injection (src/infrastructure/di.fs/DIHelper.fs)
 - Central DI registration in `DIHelper.RegisterServices()`
 - Storage requires environment variable `storage` set to "postgres"
 - External API keys loaded from configuration (IEX, CoinMarketCap, Schwab, etc.)
-- F# services registered alongside C# infrastructure services
 
 ### Angular Frontend Patterns
 - Services in `src/frontend/src/app/services/` (e.g., `stocks.service.ts`, `stockpositions.service.ts`)
@@ -134,20 +130,19 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
   - Correct: `logger.LogError ex.Message`
   - Wrong: `logger.LogError(ex.Message)`
 - **Parentheses are only required** when passing a tuple (multiple arguments to a .NET method), or when grouping an expression: `obj.Method(arg1, arg2)` or `foo (bar baz)`.
-- This applies to all F# code across `src/core.fs/`, `src/infrastructure/`, `src/web.fs/`, `src/studies/`, and `src/migrations/`.
+- This applies to all F# code across `src/core.fs/`, `src/infrastructure/`, `src/web.fs/`, `src/studies/`, and `tests/`.
 
 ## Project-Specific Conventions
 
 ### Naming
 - F# handlers: `*Handler.fs` (e.g., `StocksHandler`, `OptionsHandler`)
 - F# services: `*Service.fs` or grouped in `Services/` folder
-- C# aggregates: `Owned*`, `*List`, `Pending*` patterns (e.g., `OwnedStock`, `StockList`)
 - Events: Past tense verbs (`StockPurchased`, `TickerObtained`)
 
 ### Testing
 - xUnit for all tests
-- Test projects mirror source structure: `coretests`, `coretests.fs`, `infrastructuretests`
-- Use `Category` attribute to exclude slow integration tests: `[Trait("Category", "Integration")]`
+- Test projects mirror source structure: `coretests.fs`, `storagetests`, `studiestests`, `infrastructuretests/*`
+- Tag tests that need external services so CI skips them: `[<Trait("Category", "Integration")>]` for live APIs, `[<Trait("Category", "Postgres")>]` for the database (the attribute can go on the test module)
 - Test utilities in `tests/testutils`
 
 ### F# Studies and Notebooks
@@ -157,7 +152,7 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
 
 ## Common Gotchas
 1. **Always rebuild Angular before Docker**: Use `ng build --configuration production` in `src/frontend`
-2. **F# project order matters**: `core.fs.fsproj` must reference `core.csproj` before compilation
+2. **Stored event type names**: events persisted before the C# core project was removed carry `"$type": "..., core"`; `EventTypeBinder` in `storage.shared.fs` resolves them from `core.fs`. Don't rename event types, namespaces, or constructor parameters without a data migration
 3. **Postgres required**: Application requires `DB_CNN` connection string and `storage=postgres`
 4. **Hangfire needs Postgres**: Background jobs require Postgres connection
 5. **Time zones**: Market hours logic in `infrastructure/timezonesupport` handles NYSE/NASDAQ calendars
@@ -165,9 +160,9 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
 ## Getting Oriented Quickly
 - **Domain logic**: Start in `src/core.fs/{Stocks,Options,Portfolio}/`
 - **API endpoints**: Check `src/web.fs/Controllers/`
-- **Storage queries**: See `src/infrastructure/storage.postgres/`
+- **Storage queries**: See `src/infrastructure/storage.postgres.fs/`
 - **Frontend features**: Explore `src/frontend/src/app/` by domain area
-- **Background jobs**: Review `src/web.interop/Jobs.cs` and F# `MonitoringServices.fs` files
+- **Background jobs**: Review `src/web.fs/Jobs.fs` and the `MonitoringServices.fs` files
 
 ### Updating Angular and .NET Components
 - there is angular_update.ps1 script for updating Angular
