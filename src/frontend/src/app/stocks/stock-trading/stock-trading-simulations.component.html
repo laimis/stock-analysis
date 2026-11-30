@@ -2,10 +2,10 @@
   <h3>Simulating trades</h3>
   <div class="mb-3">
     <label for="numTradesInput" class="form-label">Number of trades to simulate:</label>
-    <input type="number" class="form-control" id="numTradesInput" [(ngModel)]="numberOfTrades" min="1" [disabled]="loading">
+    <input type="number" class="form-control" id="numTradesInput" [(ngModel)]="numberOfTrades" (ngModelChange)="saveSelections()" min="1" [disabled]="loading">
   </div>
   <div class="form-check form-switch">
-    <input class="form-check-input" type="checkbox" id="closePositionsSwitch" [(ngModel)]="closePositions" [disabled]="loading">
+    <input class="form-check-input" type="checkbox" id="closePositionsSwitch" [(ngModel)]="closePositions" (ngModelChange)="saveSelections()" [disabled]="loading">
     <label class="form-check-label" for="closePositionsSwitch">Close positions at end of simulations</label>
   </div>
   <div class="mt-3">
@@ -30,6 +30,7 @@
     <button class="btn btn-primary" (click)="simulateTrades()" [disabled]="loading">Simulate trades</button>
   </div>
 
+  <app-error-display [errors]="errors"></app-error-display>
   @if (loading) {
     <app-loading></app-loading>
   }
@@ -47,7 +48,6 @@
           <a [href]="getExportUrl()" class="btn btn-primary btn-sm float-end">Export</a>
         </div>
       </div>
-      <app-error-display [errors]="errors"></app-error-display>
       <app-stock-trading-strategies [results]=results></app-stock-trading-strategies>
       <div class="row mt-3">
         @for(b of benchmarks; track b) {
@@ -66,12 +66,12 @@
       <!-- section to select the strategy to view -->
       <div class="mb-3">
         <label class="form-label">Select strategies to compare:</label>
-        <select class="form-select" id="strategySelectOne" [(ngModel)]="mainStrategy">
+        <select class="form-select" id="strategySelectOne" [(ngModel)]="mainStrategy" (ngModelChange)="saveSelections()">
           @for (strategy of results; track strategy) {
             <option [value]="strategy.strategyName" [selected]="mainStrategy === strategy.strategyName">{{ strategy.strategyName }}</option>
           }
         </select>
-        <select class="form-select" id="strategySelectTwo" [(ngModel)]="alternateStrategy">
+        <select class="form-select" id="strategySelectTwo" [(ngModel)]="alternateStrategy" (ngModelChange)="saveSelections()">
           @for (strategy of results; track strategy) {
             <option [value]="strategy.strategyName" [selected]="alternateStrategy === strategy.strategyName">{{ strategy.strategyName }}</option>
           }

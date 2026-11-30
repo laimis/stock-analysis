@@ -21,6 +21,8 @@ import { StockSearchComponent } from "../stock-search/stock-search.component";
 
 const DEFAULT_BENCHMARK_TICKERS = ["SPY", "QQQ", "ARKK", "IWM"];
 const BENCHMARK_TICKERS_STORAGE_KEY = 'simulationBenchmarkTickers';
+const SELECTIONS_STORAGE_KEY = 'simulationSelections';
+const ACTUAL_TRADES_STRATEGY = 'Actual trades ⭐';
 
 @Component({
     selector: 'app-stock-trading-simulations',
@@ -54,6 +56,9 @@ export class StockTradingSimulationsComponent implements OnInit {
     private benchmarksSubscription: Subscription;
 
     ngOnInit() {
+        // query params take precedence over remembered selections
+        this.loadSelections();
+
         this.route.queryParams.subscribe(queryParams => {
             const n = queryParams['n'];
             const closePositionsParam = queryParams['closePositions'];
@@ -78,6 +83,7 @@ export class StockTradingSimulationsComponent implements OnInit {
         this.benchmarksSubscription?.unsubscribe();
         this.stockPositions.simulatePositions(this.closePositions, this.numberOfTrades).subscribe(results => {
             this.results = results.sort((a, b) => b.performance.profit - a.performance.profit);
+            this.resetMissingStrategies();
             this.loading = false;
             this.fetchBenchmarks();
         }, error => {
@@ -121,8 +127,43 @@ export class StockTradingSimulationsComponent implements OnInit {
         return [...DEFAULT_BENCHMARK_TICKERS];
     }
 
-    mainStrategy:string = 'Actual trades ⭐';
+    mainStrategy:string = ACTUAL_TRADES_STRATEGY;
     alternateStrategy:string = '';
+
+    saveSelections() {
+        sessionStorage.setItem(SELECTIONS_STORAGE_KEY, JSON.stringify({
+            numberOfTrades: this.numberOfTrades,
+            closePositions: this.closePositions,
+            mainStrategy: this.mainStrategy,
+            alternateStrategy: this.alternateStrategy
+        }));
+    }
+
+    private loadSelections() {
+        try {
+            const stored = JSON.parse(sessionStorage.getItem(SELECTIONS_STORAGE_KEY));
+            if (!stored) {
+                return;
+            }
+            // the number input is null while empty, keep the default in that case
+            this.numberOfTrades = stored.numberOfTrades ?? this.numberOfTrades;
+            this.closePositions = stored.closePositions ?? this.closePositions;
+            this.mainStrategy = stored.mainStrategy ?? this.mainStrategy;
+            this.alternateStrategy = stored.alternateStrategy ?? this.alternateStrategy;
+        } catch {
+            // unreadable value, use the defaults
+        }
+    }
+
+    // a remembered strategy might not be part of the latest results
+    private resetMissingStrategies() {
+        if (!this.getStrategyEntry(this.mainStrategy)) {
+            this.mainStrategy = ACTUAL_TRADES_STRATEGY;
+        }
+        if (!this.getStrategyEntry(this.alternateStrategy)) {
+            this.alternateStrategy = '';
+        }
+    }
     
     getStrategyEntry(name:string) {
         return this.results.find(result => result.strategyName === name)
