@@ -645,7 +645,7 @@ type StockPositionWithCalculations(stockPosition:StockPositionState) =
                 | Short ->
                     (
                         averageAcquisitionPrice - liquidation.Price,
-                        (averageAcquisitionPrice - liquidation.Price) / liquidation.Price
+                        (averageAcquisitionPrice - liquidation.Price) / averageAcquisitionPrice
                     )
             let profit = liquidation.NumberOfShares * profitPerShare
             
@@ -793,9 +793,10 @@ type StockPositionWithCalculations(stockPosition:StockPositionState) =
             let gainPct =
                 match this.IsShort with
                 | true ->
-                    match this.AverageSaleCostPerShare = 0m with
+                    // for shorts, AverageBuyCostPerShare is the average short sale (entry) price
+                    match this.AverageBuyCostPerShare = 0m with
                     | true -> 0m
-                    | false -> (this.AverageBuyCostPerShare - this.AverageSaleCostPerShare) / this.AverageSaleCostPerShare
+                    | false -> (this.AverageBuyCostPerShare - this.AverageSaleCostPerShare) / this.AverageBuyCostPerShare
                 | false ->
                     match this.AverageBuyCostPerShare = 0m with
                     | true -> 0m

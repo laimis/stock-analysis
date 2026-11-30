@@ -95,6 +95,22 @@ let ``Daily PL Correct`` () =
     dailyPlAndGain.DailyGainPct.Data |> should not' (be Empty)
     
 [<Fact>]
+let ``Daily gain pct is positive for short position when price falls`` () =
+
+    let _, bars, _ = createTestData()
+
+    let position =
+        StockPosition.openShort (Ticker("SHEL")) bars.First.Date
+        |> StockPosition.sell 10m (bars.Last.Close * 2m) bars.First.Date
+        |> StockPositionWithCalculations
+        |> Some
+
+    let daily = PositionAnalysis.dailyPLAndGain bars position
+
+    daily.DailyGainPct.Data |> Seq.last |> _.Value |> should equal 50m
+    daily.DailyProfit.Data |> Seq.last |> _.Value |> should equal (10m * bars.Last.Close)
+
+[<Fact>]
 let ``Stop price set, percent to stop matches stop level``() =
     
     let position, bars, _ = createTestData()

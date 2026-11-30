@@ -344,12 +344,13 @@ module PositionAnalysis =
         let firstBar = 0
         let lastBar = bars.Bars.Length - 1
         
-        let numberOfShares, costBasis, firstStop =
+        // shorts gain when price falls
+        let direction, numberOfShares, costBasis, firstStop =
             match optionalPosition with
             | Some position ->
-                let numberOfSharesMultiplier = if position.IsShort then -1.0m else 1.0m
-                position.CompletedPositionShares * numberOfSharesMultiplier, position.AverageCostPerShare, position.FirstStop()
-            | None -> 1m, bars.Bars[0].Close, None
+                let direction = if position.IsShort then -1.0m else 1.0m
+                direction, position.CompletedPositionShares * direction, position.AverageCostPerShare, position.FirstStop()
+            | None -> 1m, 1m, bars.Bars[0].Close, None
         
         
         let zeroLine = ChartAnnotationLine(0.0m, ChartAnnotationLineType.Horizontal) |> Some
@@ -368,7 +369,7 @@ module PositionAnalysis =
             let bar = bars.Bars[i]
             
             let currentClose = bar.Close
-            let currentGainPct = (currentClose - costBasis) / costBasis * 100.0m
+            let currentGainPct = direction * (currentClose - costBasis) / costBasis * 100.0m
             let currentProfit = numberOfShares * (currentClose - costBasis)
             
             let obvValue =

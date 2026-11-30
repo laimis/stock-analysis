@@ -72,7 +72,18 @@ let ``Short Close Price is accurate`` () =
     
 [<Fact>]
 let ``Short GainPct is accurate`` () =
-    Assert.Equal(0.18m, shortPosition.GainPct.Value, 2)
+    Assert.Equal(0.16m, shortPosition.GainPct.Value, 2)
+
+[<Fact>]
+let ``Losing short GainPct is measured against short sale price`` () =
+    let position =
+        StockPosition.openShort ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.sell 10m 100m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 10m 150m (DateTimeOffset.Parse("2020-02-25"))
+        |> StockPositionWithCalculations
+
+    position.GainPct |> should equal (Some -0.5m)
+    position.PLTransactions |> List.head |> _.GainPct |> should equal -0.5m
     
 [<Fact>]
 let ``Short Open Price Accurate`` () =
