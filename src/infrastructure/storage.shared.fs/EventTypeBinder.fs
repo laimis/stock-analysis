@@ -5,27 +5,24 @@ open Newtonsoft.Json
 open Newtonsoft.Json.Serialization
 
 // Stored event JSON records each event's "$type" as "Namespace.TypeName, AssemblyName".
-// Event types are being moved from the C# `core` assembly into `core.fs`, keeping their
-// namespaces, so events persisted as "..., core" must still resolve once they live in core.fs.
-// Resolution tries the recorded assembly first and only falls back when that fails, which
-// works both before and after a given type has moved.
+// Event types used to live in the C# `core` assembly and were moved into `core.fs` with the
+// same namespaces, so events persisted as "..., core" must resolve from core.fs.
+// That assembly no longer exists, so its name is mapped up front rather than tried first:
+// a stale core.dll left in an output folder must never be picked over core.fs.
 type EventTypeBinder() =
 
-    static let movedAssemblies = Map.ofList [ "core", "core.fs" ]
+    static let renamedAssemblies = Map.ofList [ "core", "core.fs" ]
 
     let defaultBinder = DefaultSerializationBinder()
 
     member _.BindToType(assemblyName: string, typeName: string) : Type =
-        try
-            defaultBinder.BindToType(assemblyName, typeName)
-        with :? JsonSerializationException as original ->
-            match assemblyName |> Option.ofObj |> Option.bind movedAssemblies.TryFind with
-            | Some newAssembly ->
-                try
-                    defaultBinder.BindToType(newAssembly, typeName)
-                with :? JsonSerializationException ->
-                    raise original
-            | None -> raise original
+        match assemblyName |> Option.ofObj |> Option.bind renamedAssemblies.TryFind with
+        | Some newAssembly ->
+            try
+                defaultBinder.BindToType(newAssembly, typeName)
+            with :? JsonSerializationException as e ->
+                raise (JsonSerializationException($"Could not resolve type '{typeName}' recorded under assembly '{assemblyName}' (looked in '{newAssembly}')", e))
+        | None -> defaultBinder.BindToType(assemblyName, typeName)
 
     interface ISerializationBinder with
         member this.BindToType(assemblyName, typeName) = this.BindToType(assemblyName, typeName)

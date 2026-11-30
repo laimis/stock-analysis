@@ -85,6 +85,26 @@ let EventRecordedUnderCoreAssembly_ResolvesFromCoreFs () =
     Assert.Equal("AAPL", restored.UnderlyingTicker)
 
 [<Fact>]
+let CoreAssemblyName_AlwaysResolvesFromCoreFs () =
+    // the C# core assembly no longer exists; a stale core.dll in an output folder
+    // must not be used, so the binder never asks for "core" itself
+    let binder = EventTypeBinder()
+
+    let resolved = binder.BindToType("core", "core.Routines.RoutineCreated")
+
+    Assert.Equal(typeof<RoutineCreated>, resolved)
+    Assert.Equal("core.fs", resolved.Assembly.GetName().Name)
+
+[<Fact>]
+let UnknownTypeUnderCoreAssembly_ReportsBothAssemblies () =
+    let ex =
+        Assert.Throws<JsonSerializationException>(fun () ->
+            EventTypeBinder().BindToType("core", "core.Nope.DoesNotExist") |> ignore)
+
+    Assert.Contains("'core'", ex.Message)
+    Assert.Contains("'core.fs'", ex.Message)
+
+[<Fact>]
 let UnknownType_StillFails () =
     let json = "{\"$type\":\"core.Nope.DoesNotExist, core\",\"Id\":\"" + string (Guid.NewGuid()) + "\"}"
 
