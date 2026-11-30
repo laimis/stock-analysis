@@ -106,17 +106,19 @@
                     {{ s.diffPct > 0 ? '+' : '' }}{{ s.diffPct * 100 | number:'1.2-2' }} pts vs actual
                   </div>
                 }
-                @if (s.detail) {
-                  <div class="small text-muted">{{ s.detail }}</div>
+                @for (d of s.details; track d) {
+                  <div class="small text-muted">{{ d }}</div>
                 }
               </div>
             </div>
           }
         </div>
         <p class="small text-muted mb-0 mt-3">
-          Trades: P/L divided by max cash, the most capital tied up at one time.
-          Benchmarks: price change from buying on {{ period.start | date }} and holding to {{ period.end | date }}, the
-          dates of your actual trades, with the same capital as your actual trades. Benchmarks stay fully invested throughout, your trades may not.
+          Returns are P/L divided by max cash, the most capital tied up at one time.
+          Benchmarks put the same dollars in the symbol on the dates of your actual trades: bought at the close when you opened or added,
+          sold in the same proportion when you reduced or closed. Short trades are matched with buying the symbol.
+          Buy and hold is the price change from {{ period.start | date }} to {{ period.end | date }}, invested the whole time.
+          Neither adds benchmark dividends, while your P/L includes dividends and fees.
         </p>
       </div>
     </div>
@@ -145,11 +147,12 @@
         <h5 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Trade by trade comparison</h5>
         <div class="small text-muted">
           The same trades under two strategies. Difference is how much better (+) or worse (-) the compared strategy did than the baseline.
+          Benchmark columns show how much better or worse each trade did than the same dollars in the benchmark over its own dates.
         </div>
       </div>
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-6">
+          <div class="col-md-5">
             <label class="form-label" for="strategySelectOne">Baseline</label>
             <select class="form-select" id="strategySelectOne" [(ngModel)]="mainStrategy" (ngModelChange)="comparisonChanged()">
               @for (r of results; track r.strategyName) {
@@ -157,7 +160,7 @@
               }
             </select>
           </div>
-          <div class="col-md-6">
+          <div class="col-md-5">
             <label class="form-label" for="strategySelectTwo">Compared strategy</label>
             <select class="form-select" id="strategySelectTwo" [(ngModel)]="alternateStrategy" (ngModelChange)="comparisonChanged()">
               @for (r of results; track r.strategyName) {
@@ -165,10 +168,18 @@
               }
             </select>
           </div>
+          <div class="col-md-2">
+            <label class="form-label" for="benchmarkSelect">Benchmark</label>
+            <select class="form-select" id="benchmarkSelect" [(ngModel)]="comparisonBenchmark" (ngModelChange)="comparisonChanged()" [disabled]="benchmarks.length === 0">
+              @for (b of benchmarks; track b.ticker) {
+                <option [value]="b.ticker">{{ b.ticker }}</option>
+              }
+            </select>
+          </div>
         </div>
 
         @if (comparison) {
-          <div class="row row-cols-2 row-cols-md-4 g-3 mt-1">
+          <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mt-1">
             <div class="col">
               <div class="stat-label">Baseline P/L</div>
               <div class="fs-5" [class.text-success]="comparison.baseProfit > 0" [class.text-danger]="comparison.baseProfit < 0">{{ comparison.baseProfit | currency }}</div>
@@ -185,6 +196,24 @@
               <div class="stat-label">Trades better / worse / same</div>
               <div class="fs-5">{{ comparison.better }} / {{ comparison.worse }} / {{ comparison.same }}</div>
             </div>
+            @if (comparison.baseExcess !== null) {
+              <div class="col">
+                <div class="stat-label">Baseline vs {{ comparisonBenchmark }}</div>
+                <div class="fs-5" [class.text-success]="comparison.baseExcess > 0" [class.text-danger]="comparison.baseExcess < 0">{{ comparison.baseExcess > 0 ? '+' : '' }}{{ comparison.baseExcess | currency }}</div>
+                @if (comparison.baseUnmatched > 0) {
+                  <div class="sub-value">Trades left out: {{ comparison.baseUnmatched }}</div>
+                }
+              </div>
+            }
+            @if (comparison.altExcess !== null) {
+              <div class="col">
+                <div class="stat-label">Compared vs {{ comparisonBenchmark }}</div>
+                <div class="fs-5" [class.text-success]="comparison.altExcess > 0" [class.text-danger]="comparison.altExcess < 0">{{ comparison.altExcess > 0 ? '+' : '' }}{{ comparison.altExcess | currency }}</div>
+                @if (comparison.altUnmatched > 0) {
+                  <div class="sub-value">Trades left out: {{ comparison.altUnmatched }}</div>
+                }
+              </div>
+            }
           </div>
         }
       </div>
@@ -194,8 +223,8 @@
             <thead>
               <tr class="group-row">
                 <th></th>
-                <th class="group-start text-center" colspan="3" scope="colgroup">{{ mainStrategy }}</th>
-                <th class="group-start text-center" colspan="3" scope="colgroup">{{ alternateStrategy }}</th>
+                <th class="group-start text-center" [attr.colspan]="comparisonBenchmark ? 4 : 3" scope="colgroup">{{ mainStrategy }}</th>
+                <th class="group-start text-center" [attr.colspan]="comparisonBenchmark ? 4 : 3" scope="colgroup">{{ alternateStrategy }}</th>
                 <th class="group-start text-center" colspan="2" scope="colgroup">Difference</th>
               </tr>
               <tr>
@@ -203,24 +232,41 @@
                 <th class="group-start" scope="col">Held</th>
                 <th class="text-end" scope="col">P/L</th>
                 <th class="text-end" scope="col">Gain %</th>
+                @if (comparisonBenchmark) {
+                  <th class="text-end" scope="col" title="P/L minus what the same dollars would have made in the benchmark">vs {{ comparisonBenchmark }}</th>
+                }
                 <th class="group-start" scope="col">Held</th>
                 <th class="text-end" scope="col">P/L</th>
                 <th class="text-end" scope="col">Gain %</th>
+                @if (comparisonBenchmark) {
+                  <th class="text-end" scope="col" title="P/L minus what the same dollars would have made in the benchmark">vs {{ comparisonBenchmark }}</th>
+                }
                 <th class="group-start text-end" scope="col">P/L</th>
                 <th class="text-end" scope="col">Gain %</th>
               </tr>
             </thead>
             <tbody>
-              @for (row of comparison.rows; track row.base.position.positionId) {
+              @for (row of comparison.rows; track row.base.result.position.positionId) {
                 <tr>
-                  <td><app-stock-link-and-tradingview-link [openInNewTab]="true" [ticker]="row.base.position.ticker"></app-stock-link-and-tradingview-link></td>
-                  @for (trade of [row.base, row.alt]; track $index) {
+                  <td><app-stock-link-and-tradingview-link [openInNewTab]="true" [ticker]="row.base.result.position.ticker"></app-stock-link-and-tradingview-link></td>
+                  @for (compared of [row.base, row.alt]; track $index) {
+                    @let trade = compared.result;
                     <td class="group-start">
                       {{ trade.position.opened | parsedDate }} - {{ trade.forcedClosed ? 'open' : trade.position.closed | parsedDate }} ({{ trade.position.daysHeld }}d)
                       <div class="sub-value">stop: {{ trade.position.stopPrice | currency }}</div>
                     </td>
                     <td class="text-end" [class.text-success]="trade.position.profit > 0" [class.text-danger]="trade.position.profit < 0">{{ trade.position.profit | currency }}</td>
                     <td class="text-end" [class.text-success]="trade.position.gainPct > 0" [class.text-danger]="trade.position.gainPct < 0">{{ trade.position.gainPct | percent:'1.2-2' }}</td>
+                    @if (comparisonBenchmark) {
+                      <td class="text-end" [class.text-success]="compared.excessProfit > 0" [class.text-danger]="compared.excessProfit < 0">
+                        @if (compared.benchmark; as benchmark) {
+                          {{ compared.excessProfit > 0 ? '+' : '' }}{{ compared.excessProfit | currency }}
+                          <div class="sub-value">{{ comparisonBenchmark }}: {{ benchmark.gainPct | percent:'1.2-2' }}</div>
+                        } @else {
+                          <span class="text-muted">n/a</span>
+                        }
+                      </td>
+                    }
                   }
                   <td class="group-start text-end fw-semibold" [class.text-success]="row.profitDiff > 0" [class.text-danger]="row.profitDiff < 0">{{ row.profitDiff > 0 ? '+' : '' }}{{ row.profitDiff | currency }}</td>
                   <td class="text-end" [class.text-success]="row.gainDiff > 0" [class.text-danger]="row.gainDiff < 0">{{ row.gainDiff > 0 ? '+' : '' }}{{ row.gainDiff | percent:'1.2-2' }}</td>

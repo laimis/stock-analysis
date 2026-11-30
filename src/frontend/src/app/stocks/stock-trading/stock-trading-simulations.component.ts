@@ -18,6 +18,7 @@ import { StockLinkAndTradingviewLinkComponent } from "src/app/shared/stocks/stoc
 import { StockTradingStrategiesComponent } from "src/app/shared/stocks/stock-trading-strategies.component";
 import { ParsedDatePipe } from "../../services/parsedDate.filter";
 import { StockSearchComponent } from "../stock-search/stock-search.component";
+import { MatchedBenchmark, benchmarkPricesStart, matchBenchmark, priceOn } from "./matched-benchmark";
 
 const DEFAULT_BENCHMARK_TICKERS = ["SPY", "QQQ", "ARKK", "IWM"];
 const BENCHMARK_TICKERS_STORAGE_KEY = 'simulationBenchmarkTickers';
@@ -38,12 +39,19 @@ interface PerformanceSummary {
     capital: number
     // return difference from the actual trades
     diffPct: number
-    detail?: string
+    details?: string[]
+}
+
+interface ComparedTrade {
+    result: TradingStrategyResult
+    // null when there is no benchmark to match the trade with
+    benchmark: MatchedBenchmark | null
+    excessProfit: number | null
 }
 
 interface TradeComparison {
-    base: TradingStrategyResult
-    alt: TradingStrategyResult
+    base: ComparedTrade
+    alt: ComparedTrade
     profitDiff: number
     gainDiff: number
 }
@@ -53,6 +61,12 @@ interface StrategyComparison {
     baseProfit: number
     altProfit: number
     profitDiff: number
+    // how much better each strategy did than the benchmark
+    baseExcess: number | null
+    altExcess: number | null
+    // trades left out of the excess because they could not be matched
+    baseUnmatched: number
+    altUnmatched: number
     better: number
     worse: number
     same: number
@@ -99,6 +113,8 @@ export class StockTradingSimulationsComponent implements OnInit {
     period: { start: string, end: string };
     summaries: PerformanceSummary[] = [];
     comparison: StrategyComparison = null;
+    // benchmark that trades are matched with in the comparison
+    comparisonBenchmark: string = '';
 
     @ViewChild('comparisonSection') comparisonSection: ElementRef<HTMLElement>;
 
@@ -226,7 +242,8 @@ export class StockTradingSimulationsComponent implements OnInit {
             closePositions: this.closePositions,
             strategy: this.strategy,
             mainStrategy: this.mainStrategy,
-            alternateStrategy: this.alternateStrategy
+            alternateStrategy: this.alternateStrategy,
+            comparisonBenchmark: this.comparisonBenchmark
         }));
     }
 
@@ -242,6 +259,7 @@ export class StockTradingSimulationsComponent implements OnInit {
             this.strategy = stored.strategy ?? this.strategy;
             this.mainStrategy = stored.mainStrategy ?? this.mainStrategy;
             this.alternateStrategy = stored.alternateStrategy ?? this.alternateStrategy;
+            this.comparisonBenchmark = stored.comparisonBenchmark ?? this.comparisonBenchmark;
         } catch {
             // unreadable value, use the defaults
         }
@@ -268,9 +286,19 @@ export class StockTradingSimulationsComponent implements OnInit {
 
     // each strategy exits on its own dates, use the actual trades for a period that does not depend on ranking
     private getPeriod() {
-        const datePortion = (date: string) => date.substring(0, date.indexOf('T'));
         const {earliestDate, latestDate} = this.getActual().performance;
-        return {start: datePortion(earliestDate), end: datePortion(latestDate)};
+        return {start: this.datePortion(earliestDate), end: this.datePortion(latestDate)};
+    }
+
+    private datePortion(date: string) {
+        return date.substring(0, date.indexOf('T'));
+    }
+
+    // simulated trades can be held past the last actual trade
+    private getLatestDate() {
+        return this.results
+            .map(r => this.datePortion(r.performance.latestDate))
+            .reduce((a, b) => a > b ? a : b);
     }
 
     private updateSummaries() {
@@ -298,21 +326,58 @@ export class StockTradingSimulationsComponent implements OnInit {
         }
 
         this.benchmarks.forEach(b => {
-            const start = b.prices[0].close;
-            const end = b.prices[b.prices.length - 1].close;
-            const returnPct = (end - start) / start;
+            const trades = this.getActual().results.map(r => this.toComparedTrade(r, b.prices));
+            const matched = trades.filter(t => t.benchmark);
+            if (matched.length === 0) {
+                return;
+            }
+
+            const profit = matched.reduce((sum, t) => sum + t.benchmark.profit, 0);
+            const excess = matched.reduce((sum, t) => sum + t.excessProfit, 0);
+            const beaten = matched.filter(t => t.excessProfit > 0).length;
+
+            const details = [`You beat it on ${beaten} of ${matched.length} trades`];
+            if (matched.length < trades.length) {
+                details.push(`Left out, no prices: ${trades.length - matched.length}`);
+            }
+
+            const start = priceOn(b.prices, this.period.start);
+            const end = priceOn(b.prices, this.period.end);
+            if (start !== null && end !== null) {
+                details.push(`Buy and hold: ${((end - start) / start * 100).toFixed(2)}%`);
+            }
+
             summaries.push({
                 kind: 'Benchmark',
                 name: b.ticker,
-                returnPct,
-                profit: returnPct * actual.maxCashNeeded,
+                returnPct: actual.maxCashNeeded ? profit / actual.maxCashNeeded : 0,
+                profit,
                 capital: actual.maxCashNeeded,
-                diffPct: returnPct - actual.riskAdjustedReturn,
-                detail: `$${start.toFixed(2)} to $${end.toFixed(2)}`
+                // only against the trades that could be matched
+                diffPct: actual.maxCashNeeded ? -excess / actual.maxCashNeeded : 0,
+                details
             });
         });
 
         this.summaries = summaries;
+    }
+
+    private toComparedTrade(result: TradingStrategyResult, prices: PriceBar[] | undefined): ComparedTrade {
+        const benchmark = prices ? matchBenchmark(result.position, prices) : null;
+        return {
+            result,
+            benchmark,
+            excessProfit: benchmark ? result.position.profit - benchmark.profit : null
+        };
+    }
+
+    private benchmarksChanged() {
+        // a remembered benchmark might have been removed
+        if (!this.benchmarks.some(b => b.ticker === this.comparisonBenchmark)) {
+            this.comparisonBenchmark = this.benchmarks[0]?.ticker ?? '';
+        }
+        this.updateSummaries();
+        this.updateComparison();
     }
 
     compareStrategy(name: string) {
@@ -335,6 +400,8 @@ export class StockTradingSimulationsComponent implements OnInit {
             return;
         }
 
+        const prices = this.benchmarks.find(b => b.ticker === this.comparisonBenchmark)?.prices;
+
         const rows = base.results
             .map(b => ({
                 base: b,
@@ -342,13 +409,21 @@ export class StockTradingSimulationsComponent implements OnInit {
             }))
             .filter(r => r.alt)
             .map(r => ({
-                ...r,
+                base: this.toComparedTrade(r.base, prices),
+                alt: this.toComparedTrade(r.alt, prices),
                 profitDiff: r.alt.position.profit - r.base.position.profit,
                 // open positions have no realized gain to compare
                 gainDiff: r.alt.position.gainPct == null || r.base.position.gainPct == null ?
                     null : r.alt.position.gainPct - r.base.position.gainPct
             }))
             .sort((a, b) => b.profitDiff - a.profitDiff);
+
+        const excess = (trades: ComparedTrade[]) => {
+            const matched = trades.filter(t => t.benchmark);
+            return matched.length === 0 ? null : matched.reduce((sum, t) => sum + t.excessProfit, 0);
+        };
+        const baseTrades = rows.map(r => r.base);
+        const altTrades = rows.map(r => r.alt);
 
         // differences below a cent are rounding
         const better = rows.filter(r => r.profitDiff >= 0.005).length;
@@ -359,6 +434,10 @@ export class StockTradingSimulationsComponent implements OnInit {
             baseProfit: base.performance.profit,
             altProfit: alt.performance.profit,
             profitDiff: alt.performance.profit - base.performance.profit,
+            baseExcess: excess(baseTrades),
+            altExcess: excess(altTrades),
+            baseUnmatched: baseTrades.filter(t => !t.benchmark).length,
+            altUnmatched: altTrades.filter(t => !t.benchmark).length,
             better,
             worse,
             same: rows.length - better - worse
@@ -371,12 +450,15 @@ export class StockTradingSimulationsComponent implements OnInit {
 
         if (this.benchmarkTickers.length === 0) {
             this.benchmarks = [];
-            this.updateSummaries();
+            this.benchmarksChanged();
             return;
         }
 
+        const start = benchmarkPricesStart(this.period.start);
+        const end = this.getLatestDate();
+
         const observables = this.benchmarkTickers.map(ticker =>
-            this.stocks.getStockPricesForDates(ticker, PriceFrequency.Daily, this.period.start, this.period.end).pipe(
+            this.stocks.getStockPricesForDates(ticker, PriceFrequency.Daily, start, end).pipe(
                 map(({prices}) => ({
                     ticker,
                     prices,
@@ -389,8 +471,13 @@ export class StockTradingSimulationsComponent implements OnInit {
 
         this.benchmarksSubscription = forkJoin(observables).subscribe(fetched => {
             this.benchmarks = fetched.filter(b => b.prices.length > 0);
-            this.updateSummaries();
+            this.benchmarksChanged();
             this.errors = fetched.flatMap(b => b.errors.map(e => `${b.ticker}: ${e}`));
+
+            const actualTrades = this.getActual().results;
+            this.benchmarks
+                .filter(b => actualTrades.every(r => !matchBenchmark(r.position, b.prices)))
+                .forEach(b => this.errors.push(`${b.ticker}: no prices on the dates of your trades`));
         });
     }
 
