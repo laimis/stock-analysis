@@ -33,26 +33,6 @@ type PortfolioStorage(aggregateStorage: IAggregateStorage, blobStorage: IBlobSto
         | None -> aggregateStorage.SaveEventsAsync(null, newState, entityType, userId, null)
         | Some prev -> aggregateStorage.SaveEventsAsync(prev, newState, entityType, userId, null)
     
-    // Stock methods
-    member internal this.GetStock(ticker: Ticker, userId: UserId) : Task<OwnedStock> = task {
-        let! stocks = this.GetStocks(userId)
-        return stocks |> Seq.tryFind (fun s -> s.State.Ticker.Equals(ticker)) |> Option.toObj
-    }
-    
-    member internal this.GetStockByStockId(stockId: Guid, userId: UserId) : Task<OwnedStock> = task {
-        let! stocks = this.GetStocks(userId)
-        return stocks |> Seq.tryFind (fun s -> s.Id = stockId) |> Option.toObj
-    }
-    
-    member internal this.Save(stock: OwnedStock, userId: UserId) : Task =
-        this.Save(stock, _stock_entity, userId)
-    
-    member internal this.GetStocks(userId: UserId) : Task<seq<OwnedStock>> = task {
-        let! list = aggregateStorage.GetEventsAsync(_stock_entity, userId)
-        return list.GroupBy(fun e -> e.AggregateId)
-                   .Select(fun g -> OwnedStock(g))
-    }
-    
     // Stock position methods
     member this.GetStockPositions(userId: UserId) : Task<seq<StockPositionState>> = task {
         let! events = aggregateStorage.GetEventsAsync(_stock_position_entity, userId)
