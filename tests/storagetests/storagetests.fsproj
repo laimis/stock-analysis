@@ -12,6 +12,7 @@
     <Compile Include="AccountStorageTests.fs" />
     <Compile Include="StockListStorageTests.fs" />
     <Compile Include="OwnershipStorageTests.fs" />
+    <Compile Include="OAuthStorageTests.fs" />
     <Compile Include="PortfolioStorageTests.fs" />
   </ItemGroup>
 

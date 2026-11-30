@@ -7,7 +7,7 @@ open Microsoft.Extensions.DependencyInjection
 
 let private dataProtectionKeyName = "DataProtectionKey"
 
-let private getDataProtectionKeyOrFail (configuration: IConfiguration) =
+let getDataProtectionKeyOrFail (configuration: IConfiguration) =
     let key = configuration.GetValue<string>(dataProtectionKeyName)
     if System.String.IsNullOrEmpty key then
         failwith $"{dataProtectionKeyName} environment variable is required for data protection"

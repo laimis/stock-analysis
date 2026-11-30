@@ -323,3 +323,36 @@ CREATE TABLE IF NOT EXISTS stock_list_tickers (
 );
 
 CREATE INDEX IF NOT EXISTS ix_stock_list_tickers_list_id ON stock_list_tickers (list_id);
+
+-- OAuth, used by MCP clients to access data on behalf of the user
+CREATE TABLE IF NOT EXISTS oauth_clients (
+    client_id     TEXT        NOT NULL PRIMARY KEY,
+    client_name   TEXT        NOT NULL,
+    redirect_uris TEXT[]      NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
+    code_hash      TEXT        NOT NULL PRIMARY KEY,
+    user_id        UUID        NOT NULL,
+    client_id      TEXT        NOT NULL REFERENCES oauth_clients (client_id) ON DELETE CASCADE,
+    redirect_uri   TEXT        NOT NULL,
+    code_challenge TEXT        NOT NULL,
+    expires_at     TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_oauth_authorization_codes_user_id ON oauth_authorization_codes (user_id);
+
+CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
+    token_hash TEXT        NOT NULL PRIMARY KEY,
+    grant_id   UUID        NOT NULL,
+    user_id    UUID        NOT NULL,
+    client_id  TEXT        NOT NULL REFERENCES oauth_clients (client_id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at    TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS ix_oauth_refresh_tokens_user_id ON oauth_refresh_tokens (user_id);
+CREATE INDEX IF NOT EXISTS ix_oauth_refresh_tokens_grant_id ON oauth_refresh_tokens (grant_id);
+
+ALTER TABLE oauth_clients OWNER TO stockanalysis;
+ALTER TABLE oauth_authorization_codes OWNER TO stockanalysis;
+ALTER TABLE oauth_refresh_tokens OWNER TO stockanalysis;

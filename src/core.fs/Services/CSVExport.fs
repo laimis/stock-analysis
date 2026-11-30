@@ -72,6 +72,16 @@ module CSVExport =
             Filled:string
         }
         
+    /// Quantity is the net amount for dividends and fees
+    type StockTransactionRecord =
+        {
+            Symbol:string
+            Side:string
+            Quantity:decimal
+            FillPrice:decimal option
+            ClosingTime:DateTimeOffset
+        }
+
     type UserRecord =
         {
             Email:string
@@ -251,68 +261,91 @@ module CSVExport =
             
         writer.Generate(rows)
         
-    let options (writer:ICSVWriter) (options:seq<OptionPositionState>) =
+    let optionRecords (options:seq<OptionPositionState>) =
         
         let data = options |> Seq.collect (fun o -> o.Events |> Seq.map (fun e -> (o, e)))
             
-        let rows =
-            data
-            |> Seq.sortBy (fun (_, e) -> e.When)
-            |> Seq.map (fun (o, e) -> 
-                match e with
-                | :? OptionContractSoldToOpen as os ->
-                    {
-                        Ticker = o.UnderlyingTicker.Value
-                        Type = "sell"
-                        Strike = os.Strike
-                        OptionType = os.OptionType
-                        Expiration = os.Expiration
-                        Amount = os.Quantity |> decimal
-                        Premium = os.Price
-                        Filled = os.When |> date
-                    }
-                | :? OptionContractBoughtToOpen as op ->
-                    {
-                        Ticker = o.UnderlyingTicker.Value
-                        Type = "buy"
-                        Strike = op.Strike
-                        OptionType = op.OptionType
-                        Expiration = op.Expiration
-                        Amount = op.Quantity |> decimal
-                        Premium = op.Price
-                        Filled = op.When |> date
-                    }
-                | :? OptionContractBoughtToClose as bc ->
-                    {
-                        Ticker = o.UnderlyingTicker.Value
-                        Type = "buy"
-                        Strike = bc.Strike
-                        OptionType = bc.OptionType
-                        Expiration = bc.Expiration
-                        Amount = bc.Quantity |> decimal
-                        Premium = bc.Price
-                        Filled = bc.When |> date
-                    }
-                | :? OptionContractSoldToClose as sc ->
-                    {
-                        Ticker = o.UnderlyingTicker.Value
-                        Type = "sell"
-                        Strike = sc.Strike
-                        OptionType = sc.OptionType
-                        Expiration = sc.Expiration
-                        Amount = sc.Quantity |> decimal
-                        Premium = sc.Price
-                        Filled = sc.When |> date
-                    }
-                | _ -> { Ticker = ""; Type = ""; Strike = 0m; OptionType = ""; Expiration = ""; Amount = 0m; Premium = 0m; Filled = "" }
-            )
-            |> Seq.filter (fun r -> r.Ticker <> "")
-            
-        writer.Generate(rows)
+        data
+        |> Seq.sortBy (fun (_, e) -> e.When)
+        |> Seq.map (fun (o, e) ->
+            match e with
+            | :? OptionContractSoldToOpen as os ->
+                {
+                    Ticker = o.UnderlyingTicker.Value
+                    Type = "sell"
+                    Strike = os.Strike
+                    OptionType = os.OptionType
+                    Expiration = os.Expiration
+                    Amount = os.Quantity |> decimal
+                    Premium = os.Price
+                    Filled = os.When |> date
+                }
+            | :? OptionContractBoughtToOpen as op ->
+                {
+                    Ticker = o.UnderlyingTicker.Value
+                    Type = "buy"
+                    Strike = op.Strike
+                    OptionType = op.OptionType
+                    Expiration = op.Expiration
+                    Amount = op.Quantity |> decimal
+                    Premium = op.Price
+                    Filled = op.When |> date
+                }
+            | :? OptionContractBoughtToClose as bc ->
+                {
+                    Ticker = o.UnderlyingTicker.Value
+                    Type = "buy"
+                    Strike = bc.Strike
+                    OptionType = bc.OptionType
+                    Expiration = bc.Expiration
+                    Amount = bc.Quantity |> decimal
+                    Premium = bc.Price
+                    Filled = bc.When |> date
+                }
+            | :? OptionContractSoldToClose as sc ->
+                {
+                    Ticker = o.UnderlyingTicker.Value
+                    Type = "sell"
+                    Strike = sc.Strike
+                    OptionType = sc.OptionType
+                    Expiration = sc.Expiration
+                    Amount = sc.Quantity |> decimal
+                    Premium = sc.Price
+                    Filled = sc.When |> date
+                }
+            | _ -> { Ticker = ""; Type = ""; Strike = 0m; OptionType = ""; Expiration = ""; Amount = 0m; Premium = 0m; Filled = "" }
+        )
+        |> Seq.filter (fun r -> r.Ticker <> "")
+
+    let options (writer:ICSVWriter) (options:seq<OptionPositionState>) =
+        options |> optionRecords |> writer.Generate
 
 
     let generateFilename prefix =
         prefix + "_" + DateTime.UtcNow.ToString("yyyyMMdd_hhmss") + ".csv"
+
+    let stockTransactionRecords (positions: StockPositionState seq) (startDate: DateTimeOffset option) =
+        positions
+        |> Seq.collect (fun pos ->
+            let calc = StockPositionWithCalculations(pos)
+
+            let record side quantity price date =
+                { Symbol = pos.Ticker.Value; Side = side; Quantity = quantity; FillPrice = price; ClosingTime = date }
+
+            let shareTxs =
+                pos.ShareTransactions
+                |> Seq.map (fun t ->
+                    let side = match t.Type with | Buy -> "Buy" | Sell -> "Sell"
+                    record side t.NumberOfShares (Some t.Price) t.Date)
+
+            let dividendTxs = calc.Dividends |> Seq.map (fun d -> record "Dividend" d.NetAmount None d.Date)
+
+            let feeTxs = calc.Fees |> Seq.map (fun f -> record "Fee" f.NetAmount None f.Date)
+
+            [shareTxs; dividendTxs; feeTxs] |> Seq.concat
+        )
+        |> Seq.filter (fun r -> startDate.IsNone || r.ClosingTime >= startDate.Value)
+        |> Seq.sortBy _.ClosingTime
 
     let transactionsExport (positions: StockPositionState seq) (startDate: DateTimeOffset option) : string =
         let formatDate (d: DateTimeOffset) = d.ToString("yyyy-MM-dd H:mm:ss")
@@ -321,38 +354,10 @@ module CSVExport =
         let header = "Symbol,Side,Qty,Fill Price,Commission,Closing Time"
 
         let rows =
-            positions
-            |> Seq.collect (fun pos ->
-                let calc = StockPositionWithCalculations(pos)
-
-                let shareTxs =
-                    pos.ShareTransactions
-                    |> Seq.filter (fun t -> startDate.IsNone || t.Date >= startDate.Value)
-                    |> Seq.map (fun t ->
-                        let side = match t.Type with | Buy -> "Buy" | Sell -> "Sell"
-                        (t.Date, $"{pos.Ticker.Value},{side},{formatDecimal t.NumberOfShares},{formatDecimal t.Price},0,{formatDate t.Date}")
-                    )
-
-                let dividendTxs =
-                    calc.Dividends
-                    |> Seq.filter (fun d -> startDate.IsNone || d.Date >= startDate.Value)
-                    |> Seq.map (fun d ->
-                        (d.Date, $"{pos.Ticker.Value},Dividend,{formatDecimal d.NetAmount},,0,{formatDate d.Date}")
-                    )
-
-                let feeTxs =
-                    calc.Fees
-                    |> Seq.filter (fun f -> startDate.IsNone || f.Date >= startDate.Value)
-                    |> Seq.map (fun f ->
-                        (f.Date, $"{pos.Ticker.Value},Fee,{formatDecimal f.NetAmount},,0,{formatDate f.Date}")
-                    )
-
-                [shareTxs; dividendTxs; feeTxs] |> Seq.concat
-            )
-            |> Seq.sortBy fst
-            |> Seq.map snd
+            stockTransactionRecords positions startDate
+            |> Seq.map (fun r ->
+                let price = r.FillPrice |> Option.map formatDecimal |> Option.defaultValue ""
+                $"{r.Symbol},{r.Side},{formatDecimal r.Quantity},{price},0,{formatDate r.ClosingTime}")
 
         let allRows = rows |> String.concat "\n"
         $"{header}\n{allRows}"
-
-

@@ -62,6 +62,10 @@ module DIHelper =
             services.AddSingleton<IOwnershipStorage>(fun _ ->
                 OwnershipStorage(cnn) :> IOwnershipStorage
             ) |> ignore
+
+            services.AddSingleton<IOAuthStorage>(fun _ ->
+                OAuthStorage(cnn) :> IOAuthStorage
+            ) |> ignore
         else
             logger.LogCritical("Invalid storage configuration: {storage}", storage)
             raise (InvalidOperationException(

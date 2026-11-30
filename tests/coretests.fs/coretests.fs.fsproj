@@ -39,6 +39,9 @@
     <Compile Include="Adapters\ExportResponseTests.fs" />
     <Compile Include="Adapters\OptionDetailTests.fs" />
     <Compile Include="Alerts\StockAlertContainerTests.fs" />
+    <Compile Include="OAuth\OAuthHandlerTests.fs" />
+    <Compile Include="Mcp\AccountSummaryTests.fs" />
+    <Compile Include="Mcp\McpHandlerTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
