@@ -60,7 +60,15 @@ type Program() =
         builder.Services.AddHttpContextAccessor() |> ignore
         builder.Services
             .AddMcpServer(fun options ->
-                options.ServerInfo <- ModelContextProtocol.Protocol.Implementation(Name = "Nightingale Trading", Version = "1.0.0")
+                options.ServerInfo <-
+                    ModelContextProtocol.Protocol.Implementation(
+                        Name = "Nightingale Trading",
+                        Title = "Nightingale Trading",
+                        Version = "1.0.0",
+                        Description = "Read-only access to your stock and option positions, transactions, account summary and price history",
+                        WebsiteUrl = "https://app.nightingaletrading.com"
+                    )
+                options.ServerInstructions <- web.Mcp.McpInstructions.Text
             )
             .WithHttpTransport()
             .WithTools<web.Mcp.McpTools>()

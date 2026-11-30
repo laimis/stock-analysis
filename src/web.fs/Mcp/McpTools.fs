@@ -10,6 +10,26 @@ open core.fs
 open core.fs.Mcp
 open web.Utils
 
+module McpInstructions =
+
+    /// sent to the clients when they connect, covers what is not specific to a single tool
+    [<Literal>]
+    let Text = """Nightingale Trading is the user's stock and option trading journal. All tools are read-only and return only the signed-in user's data.
+
+Choosing a tool:
+- For the overall picture (equity, cash, unrealized profit, exposure by strategy) start with get_account_summary.
+- A position is a whole trade from open to close, use positions to evaluate trades and performance. Transactions are the individual fills, dividends and fees within them.
+- Stocks and options are separate. For everything the user has in a ticker, check both.
+- Position tools return only open positions by default, pass status "closed" or "all" for past trades.
+
+Conventions:
+- List results are pages, most recent first. If total is larger than the number of items, get the remaining pages before calculating totals or statistics.
+- Percentages are fractions (0.05 is 5%). Dates are yyyy-MM-dd.
+- Short stock positions have positionType "Short". RR is profit divided by the risked amount.
+- A missing value means that it is not known or does not apply, do not treat it as zero.
+- Account summary and price bars come from the brokerage. If they fail or brokerageConnected is false, ask the user to reconnect the brokerage on their profile page.
+- Positions are entered into the journal, they can differ from what the brokerage holds."""
+
 /// Describes the tools to the clients, the work is done by the handler
 [<McpServerToolType>]
 type McpTools(handler: McpHandler, httpContextAccessor: IHttpContextAccessor) =
