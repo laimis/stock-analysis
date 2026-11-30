@@ -4,6 +4,12 @@
         <TargetFramework>net10.0</TargetFramework>
     </PropertyGroup>
 
+    <ItemGroup>
+        <Compile Include="CredsHelper.fs" />
+        <Compile Include="FakeOutbox.fs" />
+        <Compile Include="StudiesTestData.fs" />
+        <Compile Include="TestDataGenerator.fs" />
+    </ItemGroup>
 
     <ItemGroup>
         <Content Include="testdata\*.csv">
@@ -16,7 +22,6 @@
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </Content>
     </ItemGroup>
-
 
     <ItemGroup>
       <ProjectReference Include="..\..\src\core.fs\core.fs.fsproj" />

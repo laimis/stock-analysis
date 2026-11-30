@@ -23,7 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\infrastructure\storage.postgres.fs\storage.postgres.fs.fsproj" />
 	  <ProjectReference Include="..\coretests\coretests.csproj" />
-	  <ProjectReference Include="..\testutils\testutils.csproj" />
+	  <ProjectReference Include="..\testutils\testutils.fsproj" />
   </ItemGroup>
 
 </Project>

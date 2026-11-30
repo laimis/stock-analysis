@@ -23,7 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\infrastructure\timezonesupport.fs\timezonesupport.fs.fsproj" />
     <ProjectReference Include="..\..\src\core.fs\core.fs.fsproj" />
-    <ProjectReference Include="..\testutils\testutils.csproj" />
+    <ProjectReference Include="..\testutils\testutils.fsproj" />
   </ItemGroup>
 
 </Project>
