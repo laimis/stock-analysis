@@ -35,12 +35,19 @@
     <Compile Include="Stocks\PendingStockPositionTests.fs" />
     <Compile Include="Cryptos\OwnedCryptoTests.fs" />
     <Compile Include="Accounts\UserTests.fs" />
+    <Compile Include="Shared\AggregateEventTests.fs" />
+    <Compile Include="Shared\TickerTests.fs" />
+    <Compile Include="Adapters\ExportResponseTests.fs" />
+    <Compile Include="Adapters\OptionDetailTests.fs" />
+    <Compile Include="Alerts\StockAlertContainerTests.fs" />
+    <Compile Include="Cryptos\CoinbaseProContainerTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="FSUnit" Version="7.1.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+    <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -54,7 +61,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\core.fs\core.fs.fsproj" />
-    <ProjectReference Include="..\coretests\coretests.csproj" />
+    <ProjectReference Include="..\..\src\infrastructure\timezonesupport.fs\timezonesupport.fs.fsproj" />
+    <ProjectReference Include="..\testutils\testutils.fsproj" />
   </ItemGroup>
 
 </Project>

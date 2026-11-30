@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\infrastructure\csvparser.fs\csvparser.fs.fsproj" />
-    <ProjectReference Include="..\..\coretests\coretests.csproj" />
+    <ProjectReference Include="..\..\testutils\testutils.fsproj" />
   </ItemGroup>
 
 </Project>
