@@ -18,7 +18,12 @@ let toPage offset limit (items: 'T list) =
     }
 
 let toStockPosition (p: StockPositionWithCalculations) : McpStockPosition =
-    let decimalLabel name = p.TryGetLabelValue name |> Option.map decimal
+    let decimalLabel name =
+        p.TryGetLabelValue name
+        |> Option.bind (fun value ->
+            match Decimal.TryParse value with
+            | true, parsed -> Some parsed
+            | _ -> None)
     {
         Ticker = p.Ticker.Value
         Status = if p.IsClosed then "closed" else "open"

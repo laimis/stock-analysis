@@ -168,6 +168,7 @@ type McpHandler(accounts: IAccountStorage, portfolio: IPortfolioStorage, stockPo
 
                 return
                     positions
+                    |> Seq.filter (fun p -> not p.IsPendingClosed)
                     |> Seq.map (fun p -> OptionPositionView(p, None) |> McpMapping.toOptionPosition)
                     |> Seq.filter (fun p -> hasStatus p.Status)
                     |> Seq.sortByDescending date
