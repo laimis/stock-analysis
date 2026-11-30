@@ -17,13 +17,13 @@ Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "testutils", "tests\testutil
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "clienttests", "tests\infrastructuretests\clienttests\clienttests.csproj", "{C1848435-5966-4F9A-AAC2-28EB122C28CC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csvparsertests", "tests\infrastructuretests\csvparsertests\csvparsertests.csproj", "{CF876311-D1F1-4B78-9459-F24FD75B22B5}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "csvparsertests", "tests\infrastructuretests\csvparsertests\csvparsertests.fsproj", "{CF876311-D1F1-4B78-9459-F24FD75B22B5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "timezonesupporttests", "tests\infrastructuretests\timezonesupporttests\timezonesupporttests.csproj", "{97A2C0A6-5913-4C49-9E64-940060F4C4B9}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "timezonesupporttests", "tests\infrastructuretests\timezonesupporttests\timezonesupporttests.fsproj", "{97A2C0A6-5913-4C49-9E64-940060F4C4B9}"
 EndProject
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "secedgar.fs", "src\infrastructure\secedgar.fs\secedgar.fs.fsproj", "{A9E3C7B1-8F2D-4A5C-B1E9-3D8F7C6A4B5E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "securityutilstests", "tests\securityutilstests\securityutilstests.csproj", "{40AC9184-324D-4D58-B9F3-A39DB523CE4A}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "securityutilstests", "tests\securityutilstests\securityutilstests.fsproj", "{40AC9184-324D-4D58-B9F3-A39DB523CE4A}"
 EndProject
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "core.fs", "src\core.fs\core.fs.fsproj", "{F313A0D3-3BC6-4BB5-9ED8-71BE24562EA4}"
 EndProject

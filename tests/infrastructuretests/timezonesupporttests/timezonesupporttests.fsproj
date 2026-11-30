@@ -2,9 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="MarketHoursTests.fs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
@@ -20,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\infrastructure\securityutils.fs\securityutils.fs.fsproj" />
+    <ProjectReference Include="..\..\..\src\infrastructure\timezonesupport.fs\timezonesupport.fs.fsproj" />
   </ItemGroup>
 
 </Project>
