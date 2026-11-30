@@ -7,7 +7,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D067D9A3-32F
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0B527AF4-E22E-4199-932A-F0ADA799EFE4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "storagetests", "tests\storagetests\storagetests.csproj", "{E884FB4B-6E47-4220-BCF4-0A316BC5C90B}"
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "storagetests", "tests\storagetests\storagetests.fsproj", "{E884FB4B-6E47-4220-BCF4-0A316BC5C90B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "infrastructure", "infrastructure", "{C5CD2ABD-C8B8-43E9-91DD-07B42C48ED62}"
 EndProject
