@@ -295,10 +295,6 @@ export class StocksService {
         return this.http.get<Chain>('/api/reports/chain')
     }
 
-    recentSells(): Observable<Sells> {
-        return this.http.get<Sells>('/api/reports/sells')
-    }
-
     reportOutcomesAllBars(tickers: string[], startDate: string = null, endDate: string = null): Observable<OutcomesReport> {
         return this.http.post<OutcomesReport>(
             '/api/reports/outcomes',
@@ -531,14 +527,6 @@ export interface StockAnalysisOutcome {
     key: string
     value: number
     valueType: OutcomeValueTypeEnum
-}
-
-export interface Sells {
-    sells: Sell[]
-}
-
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface Sell {
 }
 
 export interface Chain {

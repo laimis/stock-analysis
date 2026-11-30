@@ -46,7 +46,6 @@ import {StockSearchComponent} from "./stocks/stock-search/stock-search.component
 import {
     FailuresuccesschainComponent
 } from "./reports/failuresuccesschain/failuresuccesschain/failuresuccesschain.component";
-import {RecentSellsComponent} from "./recentsells/recentsells.component";
 import {OutcomesReportComponent} from "./reports/outcomes-report/outcomes-report.component";
 import {GapsReportComponent} from "./reports/gaps/gaps-report.component";
 import {TradesReportComponent} from "./reports/trades-report/trades-report.component";
@@ -136,7 +135,6 @@ export const routes: Routes = [
     {path: 'test', component: StockSearchComponent, canActivate: [AuthGuard]},
 
     {path: 'reports/chain', component: FailuresuccesschainComponent, canActivate: [AuthGuard], title: 'Chain Report'},
-    {path: 'reports/recentsells', component: RecentSellsComponent, canActivate: [AuthGuard], title: 'Recent Sells'},
     {path: 'reports/outcomes', component: OutcomesReportComponent, canActivate: [AuthGuard], title: 'Outcomes Report'},
     {path: 'reports/gaps', component: GapsReportComponent, canActivate: [AuthGuard], title: 'Gaps Report'},
     {path: 'reports/trades', component: TradesReportComponent, canActivate: [AuthGuard], title: 'Trades Report'},
