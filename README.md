@@ -2,7 +2,14 @@
 
 The site allows to track stock and option purchases. Storage is managed using PostgreSQL.
 
-Stock information is fetched using IEX API (https://iexcloud.io/docs/api/). You will need your own key when running the project.
+Stock information and brokerage access are provided by the Schwab API (https://developer.schwab.com/). You will need your own Schwab developer app credentials when running the project. Set them with these environment variables:
+
+- `SCHWAB_CALLBACK_URL`
+- `SCHWAB_CLIENT_ID`
+- `SCHWAB_CLIENT_SECRET`
+
+If `SCHWAB_CALLBACK_URL` is not set, the app uses a dummy brokerage client.
+
 # Current Build and Release status
 
 ![Build and test](https://github.com/laimis/stock-analysis/workflows/Build%20and%20test/badge.svg)
@@ -29,4 +36,4 @@ Use Dockerfile to build a docker image that can then be run locally, on AWS, Dig
 
 ## Stock information
 
-Stock information is provided by https://www.iexcloud.io/.
+Stock information is provided by the Schwab API.

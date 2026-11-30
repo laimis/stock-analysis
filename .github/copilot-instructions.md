@@ -55,7 +55,7 @@ tests/*            → xUnit test projects (F#)
 ### Dependency Injection (src/infrastructure/di.fs/DIHelper.fs)
 - Central DI registration in `DIHelper.RegisterServices()`
 - Storage requires environment variable `storage` set to "postgres"
-- External API keys loaded from configuration (IEX, Schwab, etc.)
+- External API keys loaded from configuration (Schwab, Twilio, AWS SES, etc.)
 
 ### Angular Frontend Patterns
 - Services in `src/frontend/src/app/services/` (e.g., `stocks.service.ts`, `stockpositions.service.ts`)
@@ -84,7 +84,9 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
    ```bat
    set storage=postgres
    set DB_CNN=Server=...;Database=...;User id=...;password=...
-   set IEXToken=your_token_here
+   set SCHWAB_CALLBACK_URL=your_callback_url
+   set SCHWAB_CLIENT_ID=your_client_id
+   set SCHWAB_CLIENT_SECRET=your_client_secret
    ```
 2. **Run**: `dotnet run --project src/web.fs/web.fs.fsproj`
 3. Frontend served from `wwwroot/` (build Angular separately if developing UI)
