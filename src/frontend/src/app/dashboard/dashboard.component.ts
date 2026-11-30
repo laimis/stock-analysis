@@ -34,7 +34,6 @@ export class DashboardComponent implements OnInit {
         {path: '/stocks/tradingsimulations', label: 'Simulations'},
         {path: '/stocks/simulator', label: 'SimulatOR'},
         {path: '/stocks/lists', label: 'Stock Lists'},
-        {path: '/reports/recentsells', label: 'Recent Sells'},
         {path: '/transactions', label: 'Transactions'},
         {path: '/reports/chain', label: 'Chain'},
         {path: '/reports/trends', label: 'Trends'},

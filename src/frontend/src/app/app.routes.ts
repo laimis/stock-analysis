@@ -11,6 +11,7 @@ import {LandingComponent} from "./landing/landing.component";
 import {ProfileComponent} from "./profile/profile.component";
 import {ProfileCreateComponent} from "./profile/profile-create.component";
 import {ProfileLoginComponent} from "./profile/profile-login.component";
+import {OAuthConsentComponent} from "./oauth-consent/oauth-consent.component";
 import {ProfileVerifyComponent} from "./profile/profile-verify.component";
 import {ProfilePasswordResetComponent} from "./profile/profile-passwordreset.component";
 import {AccountTransactionsComponent} from "./profile/account-transactions.component";
@@ -46,7 +47,6 @@ import {StockSearchComponent} from "./stocks/stock-search/stock-search.component
 import {
     FailuresuccesschainComponent
 } from "./reports/failuresuccesschain/failuresuccesschain/failuresuccesschain.component";
-import {RecentSellsComponent} from "./recentsells/recentsells.component";
 import {OutcomesReportComponent} from "./reports/outcomes-report/outcomes-report.component";
 import {GapsReportComponent} from "./reports/gaps/gaps-report.component";
 import {TradesReportComponent} from "./reports/trades-report/trades-report.component";
@@ -75,6 +75,7 @@ export const routes: Routes = [
     {path: 'profile/create', component: ProfileCreateComponent},
     {path: 'profile/create/:plan', component: ProfileCreateComponent},
     {path: 'profile/login', component: ProfileLoginComponent},
+    {path: 'oauth/consent', component: OAuthConsentComponent, canActivate: [AuthGuard], title: 'Authorize Access'},
     {path: 'profile/verify', component: ProfileVerifyComponent},
     {path: 'profile/passwordreset/:id', component: ProfilePasswordResetComponent},
     {path: 'profile/transactions', component: AccountTransactionsComponent, canActivate: [AuthGuard]},
@@ -136,7 +137,6 @@ export const routes: Routes = [
     {path: 'test', component: StockSearchComponent, canActivate: [AuthGuard]},
 
     {path: 'reports/chain', component: FailuresuccesschainComponent, canActivate: [AuthGuard], title: 'Chain Report'},
-    {path: 'reports/recentsells', component: RecentSellsComponent, canActivate: [AuthGuard], title: 'Recent Sells'},
     {path: 'reports/outcomes', component: OutcomesReportComponent, canActivate: [AuthGuard], title: 'Outcomes Report'},
     {path: 'reports/gaps', component: GapsReportComponent, canActivate: [AuthGuard], title: 'Gaps Report'},
     {path: 'reports/trades', component: TradesReportComponent, canActivate: [AuthGuard], title: 'Trades Report'},

@@ -20,10 +20,6 @@ type ReportsController(service: ReportsHandler) =
     member this.Chain() =
         service.Handle({ChainQuery.UserId = this.User.Identifier()})
 
-    [<HttpGet("sells")>]
-    member this.Sells() =
-        this.OkOrError(service.Handle({SellsQuery.UserId = this.User.Identifier()}))
-
     [<HttpGet("pendingpositions")>]
     member this.PendingPositions() =
         this.OkOrError(service.Handle({PendingPositionsReportQuery.UserId = this.User.Identifier()}))

@@ -69,6 +69,10 @@ type AuthHelper() =
                     opt.EventsType <- typeof<CookieEvents>
                 )
         
+        let mcpSigningKey = web.McpAuth.createSigningKey configuration
+        services.AddSingleton mcpSigningKey |> ignore
+        authBuilder |> web.McpAuth.addScheme mcpSigningKey |> ignore
+        
         let googleClientId = configuration.GetValue<string>("GoogleClientId")
         if not (isNull googleClientId) then
             authBuilder.AddGoogle("Google", fun options ->
@@ -87,6 +91,8 @@ type AuthHelper() =
         
         services.AddAuthorization(fun opt ->
             opt.AddPolicy("admin", fun p -> p.RequireClaim(ClaimTypes.Email, adminEmail) |> ignore)
+            opt.AddPolicy(web.McpAuth.PolicyName, fun p ->
+                p.AddAuthenticationSchemes(web.McpAuth.SchemeName).RequireAuthenticatedUser() |> ignore)
         ) |> ignore
 
 type MyAuthorizationFilter() =

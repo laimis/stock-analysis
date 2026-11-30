@@ -1,7 +1,6 @@
 namespace core.fs.Reports
 
 open System
-open System.Collections.Generic
 open System.ComponentModel.DataAnnotations
 open System.Globalization
 open System.Threading.Tasks
@@ -208,27 +207,6 @@ type PortfolioFundamentalsQuery = {
     UserId: UserId
 }
     
-type SellsQuery =
-    {
-        UserId: UserId
-    }
-    
-type SellView =
-    {
-        Ticker: string
-        Date: DateTimeOffset
-        NumberOfShares: decimal
-        Price: decimal
-        OlderThan30Days: bool
-        CurrentPrice: decimal option
-    }
-    
-    member this.Age = DateTimeOffset.UtcNow - this.Date
-    member this.Diff =
-        match this.CurrentPrice with
-        | None -> 0m
-        | Some value -> (value - this.Price) / this.Price
-
 type TrendsQuery =
     {
         UserId: UserId
@@ -266,28 +244,6 @@ type InflectionPointsQuery =
         | Some date -> match DateTimeOffset.TryParse(date) with | true,dt -> marketHours.GetMarketEndOfDayTimeInUtc dt | false,_ -> DateTimeOffset.UtcNow
         | None -> DateTimeOffset.UtcNow
     
-type SellsView(stocks:StockPositionState seq,prices:Dictionary<Ticker,StockQuote>) =
-    
-    member _.Sells: SellView seq =
-        stocks
-        |> Seq.collect (fun stock -> stock.Transactions |> Seq.map (fun t -> {|stock = stock; buyOrSell = t|}))
-        |> Seq.map (fun t -> match t.buyOrSell with | Share s -> Some s | _ -> None)
-        |> Seq.choose id
-        |> Seq.filter (fun t -> t.Type = Sell && t.Date > DateTimeOffset.UtcNow.AddDays(-60))
-        |> Seq.groupBy _.Ticker
-        |> Seq.map (fun (ticker, sells) -> {|ticker = ticker; latest = sells |> Seq.maxBy (fun t -> t.Date)|})
-        |> Seq.map (fun t -> {
-            Ticker = t.ticker.Value
-            Date = t.latest.Date
-            NumberOfShares = t.latest.NumberOfShares
-            Price = t.latest.Price
-            OlderThan30Days = t.latest.Date < DateTimeOffset.UtcNow.AddDays(-30)
-            CurrentPrice =
-                match prices.TryGetValue(t.ticker) with
-                | true, q -> Some q.Price
-                | false, _ -> None
-        })
-        
 type WeeklySummaryQuery =
     {
         Period: string
@@ -923,23 +879,6 @@ type ReportsHandler(accounts:IAccountStorage,brokerage:IBrokerage,marketHours:IM
             )
     }
     
-    member _.Handle (query:SellsQuery) = task {
-        let! user = accounts.GetUser query.UserId
-        match user with
-        | None -> return "User not found" |> ServiceError |> Error
-        | Some user ->
-            let! stocks = storage.GetStockPositions query.UserId
-            
-            let! priceResult =
-                brokerage.GetQuotes
-                    user.State
-                    (stocks |> Seq.map _.Ticker)
-            
-            let prices = priceResult |> Result.defaultValue (Dictionary<Ticker,StockQuote>())
-                
-            return SellsView(stocks, prices) |> Ok
-    }
-
     member _.Handle (query:InflectionPointsQuery) = task {
         let start = query.StartDate marketHours
         let ``end`` = query.EndDate marketHours

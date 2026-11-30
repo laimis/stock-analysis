@@ -213,6 +213,7 @@ type SimulateUserTrades =
         UserId: UserId
         NumberOfTrades: int
         ClosePositionIfOpenAtTheEnd: bool
+        Strategy: string option
     }
     
 type SimulateOpenTrades =
@@ -225,6 +226,7 @@ type ExportUserSimulatedTrades =
         UserId: UserId
         NumberOfTrades: int
         ClosePositionIfOpenAtTheEnd: bool
+        Strategy: string option
     }
 
 type QueryTradingEntries =
@@ -782,14 +784,20 @@ type StockPositionHandler(accounts:IAccountStorage,brokerage:IBrokerage,csvWrite
         | Some user ->
             
             let! stocks = storage.GetStockPositions command.UserId
-            
+
+            let matchesStrategy (s:StockPositionState) =
+                match command.Strategy with
+                | Some strategy -> s.HasLabel "strategy" strategy
+                | None -> true
+
             let positions =
                 stocks
                 |> Seq.filter (fun s ->
                     s.StopPrice.IsSome &&
                     s.IsClosed &&
                     isNotLongTerm s &&
-                    isNotLongTermInterest s)
+                    isNotLongTermInterest s &&
+                    matchesStrategy s)
                 |> Seq.sortByDescending _.Closed.Value
                 |> Seq.truncate command.NumberOfTrades
                 |> Seq.toList
@@ -815,7 +823,8 @@ type StockPositionHandler(accounts:IAccountStorage,brokerage:IBrokerage,csvWrite
         let (simulateCommand:SimulateUserTrades) = {
             UserId = command.UserId
             NumberOfTrades = command.NumberOfTrades
-            ClosePositionIfOpenAtTheEnd = command.ClosePositionIfOpenAtTheEnd}
+            ClosePositionIfOpenAtTheEnd = command.ClosePositionIfOpenAtTheEnd
+            Strategy = command.Strategy}
         let! results = this.Handle(simulateCommand)
         
         return

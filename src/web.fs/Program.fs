@@ -1,6 +1,7 @@
 namespace web
 
 open System
+open System.Threading.Tasks
 open System.Text.Json.Serialization
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Diagnostics
@@ -56,6 +57,15 @@ type Program() =
         di.DIHelper.registerServices configuration builder.Services logger
         builder.Services.AddSingleton<CookieEvents>() |> ignore
         
+        builder.Services.AddHttpContextAccessor() |> ignore
+        builder.Services
+            .AddMcpServer(fun options ->
+                options.ServerInfo <- ModelContextProtocol.Protocol.Implementation(Name = "Nightingale Trading", Version = "1.0.0")
+            )
+            .WithHttpTransport()
+            .WithTools<web.Mcp.McpTools>()
+        |> ignore
+        
         let app = builder.Build()
         
         if app.Environment.IsDevelopment() then
@@ -99,12 +109,23 @@ type Program() =
         
         app.UseStaticFiles(staticFileOptions) |> ignore
         
+        // consent page can't be shown inside of another site
+        app.Use(Func<HttpContext, RequestDelegate, Task>(fun context next ->
+            if context.Request.Path.StartsWithSegments(PathString "/oauth") then
+                context.Response.Headers.XFrameOptions <- StringValues "DENY"
+            next.Invoke context
+        )) |> ignore
+        
         app.UseRouting() |> ignore
         
         app.UseAuthentication() |> ignore
         app.UseAuthorization() |> ignore
         
         app.MapHealthChecks("/health") |> ignore
+        app.MapMcp(web.McpAuth.Path).RequireAuthorization(web.McpAuth.PolicyName) |> ignore
+        // streaming over GET is not supported, without this it would return index.html
+        app.MapGet(web.McpAuth.Path, Func<IResult>(fun () -> Results.StatusCode StatusCodes.Status405MethodNotAllowed))
+            .RequireAuthorization(web.McpAuth.PolicyName) |> ignore
         app.MapControllerRoute("default", "api/{controller=Home}/{action=Index}/{id?}") |> ignore
         app.MapHangfireDashboard("/hangfire", DashboardOptions(Authorization = [| MyAuthorizationFilter() |])) |> ignore
         app.MapFallbackToFile("index.html") |> ignore

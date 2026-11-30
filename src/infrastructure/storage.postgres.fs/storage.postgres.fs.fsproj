@@ -9,6 +9,7 @@
     <Compile Include="AccountStorage.fs" />
     <Compile Include="OwnershipStorage.fs" />
     <Compile Include="SECFilingStorage.fs" />
+    <Compile Include="OAuthStorage.fs" />
   </ItemGroup>
 
   <ItemGroup>

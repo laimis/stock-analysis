@@ -1,0 +1,58 @@
+.benchmark-search {
+    display: block;
+    flex: 1 1 180px;
+    max-width: 300px;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.6rem;
+}
+
+.badge .btn-close {
+    font-size: 0.6rem;
+}
+
+.summary,
+.comparison-table {
+    font-variant-numeric: tabular-nums;
+}
+
+.summary {
+    background-color: white;
+}
+
+.summary-actual {
+    background-color: #eef3f9;
+}
+
+.summary-kind {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.comparison-table thead th,
+.comparison-table tbody td {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+}
+
+.comparison-table thead th {
+    font-weight: 600;
+}
+
+.comparison-table .group-row th {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.comparison-table .group-start {
+    border-left: 1px solid #dee2e6;
+}
+
+.sub-value {
+    color: #6c757d;
+    font-size: 0.75rem;
+}

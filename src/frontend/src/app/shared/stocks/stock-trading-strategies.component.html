@@ -1,50 +1,77 @@
-<table class="table table-hover table-striped">
-    <thead>
-    <tr>
-        <th (click)="sort('strategyName')" class="sort-header">Strategy</th>
-        <th (click)="sort('profit')" class="sort-header">P/L</th>
-        <th (click)="sort('maxCashNeeded')" class="sort-header">Max Cash</th>
-        <th (click)="sort('maxDrawdown')" class="sort-header">Max DD</th>
-        <th (click)="sort('riskAdjustedReturn')" class="sort-header">Risk Adjusted Return</th>
-        <th (click)="sort('rrSum')" class="sort-header">R/R Sum</th>
-        <th (click)="sort('winPct')" class="sort-header">Win %</th>
-        <th (click)="sort('avgReturnPct')" class="sort-header">Avg %</th>
-        <th (click)="sort('maxWinAmount')" class="sort-header">Max Win</th>
-        <th (click)="sort('maxLossAmount')" class="sort-header">Max Loss</th>
-        <th (click)="sort('ev')" class="sort-header">E/V</th>
-        <th (click)="sort('profitRatio')" class="sort-header">Profit Ratio</th>
-        <th (click)="sort('returnPctRatio')" class="sort-header">Pct Ratio</th>
-        <th (click)="sort('rrRatio')" class="sort-header">R/R Ratio</th>
-        <th (click)="sort('sharpeRatio')" class="sort-header">Sharpe Ratio</th>
-        <th (click)="sort('averageDaysHeld')" class="sort-header">Avg Days Held</th>
-        <th (click)="sort('numberOfTrades')" class="sort-header">Trades</th>
-    </tr>
-    </thead>
-    <tbody>
-        @for (r of sortedResults; track r) {
-            <tr>
-                <td>{{ r.strategyName }}</td>
-                <td>{{ r.performance.profit | currency }}</td>
-                <td>{{ r.performance.maxCashNeeded | currency }}</td>
-                <td>{{ r.performance.maxDrawdown | currency }}</td>
-                <td>{{ r.performance.riskAdjustedReturn | percent }}</td>
-                <td>{{ r.performance.rrSum | number:'1.0-2' }}</td>
-                <td>{{ r.performance.winPct | percent:'1.2-2' }}</td>
-                <td>{{ r.performance.avgReturnPct | percent:'1.2-2' }}
-                    <span class="small" style="white-space: pre">( {{ r.performance.winAvgReturnPct | percent:'1.2-2' }} / {{ r.performance.lossAvgReturnPct | percent:'1.2-2' }} )</span>
-                </td>
-                <td>{{ r.performance.maxWinAmount | currency }}</td>
-                <td>{{ r.performance.maxLossAmount | currency }}</td>
-                <td>{{ r.performance.ev | currency }}</td>
-                <td>{{ r.performance.profitRatio | number:'1.0-2' }}</td>
-                <td>{{ r.performance.returnPctRatio | number:'1.0-2' }}</td>
-                <td>{{ r.performance.rrRatio | number:'1.0-2' }}</td>
-                <td>{{ r.performance.sharpeRatio | number:'1.0-2' }}</td>
-                <td>{{ r.performance.averageDaysHeld | number:'1.0-0' }} 
-                    <span class="small" style="white-space: pre">( {{ r.performance.winAvgDaysHeld | number:'1.0-0' }} / {{ r.performance.lossAvgDaysHeld | number:'1.0-0' }} )</span>
-                </td>
-                <td>{{ r.performance.numberOfTrades }}</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<ng-template #formatted let-value let-format="format">
+    @switch (format) {
+        @case ('currency') { {{ value | currency }} }
+        @case ('percent') { {{ value | percent:'1.2-2' }} }
+        @case ('decimal') { {{ value | number:'1.2-2' }} }
+        @default { {{ value | number:'1.0-0' }} }
+    }
+</ng-template>
+
+<div class="table-responsive">
+    <table class="table table-modern table-hover strategies-table mb-0">
+        <thead>
+        <tr class="group-row">
+            <th class="strategy-cell"></th>
+            @for (group of columnGroups; track group.label) {
+                <th class="text-center group-start" scope="colgroup" [attr.colspan]="group.columns.length">{{ group.label }}</th>
+            }
+        </tr>
+        <tr>
+            <th (click)="sort('strategyName')" [attr.aria-sort]="ariaSort('strategyName')" class="sortable strategy-cell" scope="col">
+                Strategy
+                @if (sortProperty === 'strategyName') {
+                    <i class="bi" [class.bi-caret-up-fill]="sortDirection === 1" [class.bi-caret-down-fill]="sortDirection === -1"></i>
+                }
+            </th>
+            @for (group of columnGroups; track group.label) {
+                @for (c of group.columns; track c.key) {
+                    <th (click)="sort(c.key)" [attr.aria-sort]="ariaSort(c.key)" [title]="c.title"
+                        [class.group-start]="$first" class="sortable text-end" scope="col">
+                        {{ c.label }}
+                        @if (sortProperty === c.key) {
+                            <i class="bi" [class.bi-caret-up-fill]="sortDirection === 1" [class.bi-caret-down-fill]="sortDirection === -1"></i>
+                        }
+                    </th>
+                }
+            }
+        </tr>
+        </thead>
+        <tbody>
+            @let base = baseline;
+            @for (r of sortedResults; track r.strategyName) {
+                <tr [class.baseline-row]="r.strategyName === baselineName" [class.compared-row]="r.strategyName === comparedName">
+                    <td class="strategy-cell">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span [class.fw-semibold]="r.strategyName === baselineName">{{ r.strategyName }}</span>
+                            @if (comparable && r.strategyName !== baselineName) {
+                                <button type="button" class="btn btn-sm btn-link p-0 ms-2" title="Compare trade by trade"
+                                        [attr.aria-label]="'Compare ' + r.strategyName + ' trade by trade'"
+                                        (click)="compare.emit(r.strategyName)"><i class="bi bi-arrow-left-right"></i></button>
+                            }
+                        </div>
+                    </td>
+                    @for (group of columnGroups; track group.label) {
+                        @for (c of group.columns; track c.key) {
+                            @let v = value(r, c.key);
+                            <td class="text-end" [class.group-start]="$first"
+                                [class.text-success]="c.signed && v > 0" [class.text-danger]="c.signed && v < 0">
+                                <ng-container [ngTemplateOutlet]="formatted" [ngTemplateOutletContext]="{$implicit: v, format: c.format}"></ng-container>
+                                @if (c.split) {
+                                    <div class="sub-value">
+                                        <ng-container [ngTemplateOutlet]="formatted" [ngTemplateOutletContext]="{$implicit: value(r, c.split[0]), format: c.format}"></ng-container>
+                                        /
+                                        <ng-container [ngTemplateOutlet]="formatted" [ngTemplateOutletContext]="{$implicit: value(r, c.split[1]), format: c.format}"></ng-container>
+                                    </div>
+                                }
+                                @if (c.key === 'profit' && base && base !== r) {
+                                    @let diff = v - base.performance.profit;
+                                    <div class="sub-value">{{ diff > 0 ? '+' : '' }}{{ diff | currency }} vs actual</div>
+                                }
+                            </td>
+                        }
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

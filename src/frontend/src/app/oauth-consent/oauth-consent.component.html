@@ -1,0 +1,25 @@
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        @if (failed) {
+            <div class="alert alert-danger">This authorization request is not valid. Please start over from the application you are connecting.</div>
+        } @else if (client) {
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Authorize Access</h4>
+                    <p><strong>{{ client.name }}</strong> wants to access your Nightingale Trading account.</p>
+                    <p>It will be able to read your positions, transactions, account summary, and price data. It will not be able to change anything.</p>
+                    <p>You will be sent to <strong>{{ client.redirectHost }}</strong>.</p>
+                    @if (client.isLocal) {
+                        <div class="alert alert-warning">This application runs on your computer. Only approve if you just started connecting it yourself.</div>
+                    }
+                    <button type="button" class="btn btn-primary me-3" [disabled]="inProgress" (click)="submit(true)">Approve</button>
+                    <button type="button" class="btn btn-secondary" [disabled]="inProgress" (click)="submit(false)">Deny</button>
+                </div>
+            </div>
+        } @else {
+            <div class="spinner-border text-info spinner-border-sm" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+        }
+    </div>
+</div>

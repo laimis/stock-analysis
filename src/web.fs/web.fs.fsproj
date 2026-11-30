@@ -14,6 +14,11 @@
         <Compile Include="Utils/CustomConverters.fs" />
         <Compile Include="Utils/HealthCheck.fs" />
         
+        <!-- MCP -->
+        <Compile Include="DataProtection.fs" />
+        <Compile Include="McpAuth.fs" />
+        <Compile Include="Mcp/McpTools.fs" />
+
         <!-- Background Services -->
         <Compile Include="BackgroundServices/GenericBackgroundServiceHost.fs" />
         
@@ -31,10 +36,10 @@
         <Compile Include="Controllers/BrokerageController.fs" />
         <Compile Include="Controllers/AdminController.fs" />
         <Compile Include="Controllers/AccountController.fs" />
+        <Compile Include="Controllers/OAuthController.fs" />
         <Compile Include="Controllers/PortfolioController.fs" />
         
         <!-- Auth and startup -->
-        <Compile Include="DataProtection.fs" />
         <Compile Include="AuthHelper.fs" />
         <Compile Include="Jobs.fs" />
         <Compile Include="Program.fs" />
@@ -44,6 +49,8 @@
         <PackageReference Include="Hangfire" Version="1.8.23" />
         <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.8" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
+        <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     </ItemGroup>
 
     <ItemGroup>

@@ -239,6 +239,7 @@ namespace core.fs.Accounts
         portfolioStorage:IPortfolioStorage,
         stockListStorage:IStockListStorage,
         roles:IRoleService,
+        oauthStorage:IOAuthStorage,
         logger:ILogger) =
         let INVALID_EMAIL_PASSWORD = "Invalid email/password combination"
     
@@ -316,6 +317,7 @@ namespace core.fs.Accounts
                 | Error err -> logger.LogWarning $"Failed to send user deletion email: {err}"
                 | Ok () -> ()
                     
+                do! oauthStorage.DeleteUserGrants userId
                 do! storage.Delete(user)
                 do! portfolioStorage.Delete(user.Id |> UserId)
                 do! stockListStorage.DeleteAllStockLists(user.Id |> UserId)
@@ -389,6 +391,7 @@ namespace core.fs.Accounts
                         let hashAndSalt = hashProvider.GenerateHashAndSalt reset.Password 32
                         user.SetPassword hashAndSalt.Hash hashAndSalt.Salt
                         do! storage.Save(user)
+                        do! oauthStorage.DeleteUserGrants association.UserId
                         return user |> success
         }
         
