@@ -3,6 +3,21 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {Observable, of, throwError} from 'rxjs';
 import {BrokerageOptionOrder, OptionPosition} from "./option.service";
 
+export interface OAuthClient {
+    name: string
+    redirectHost: string
+    isLocal: boolean
+}
+
+export interface OAuthConsent {
+    clientId: string
+    redirectUri: string
+    codeChallenge: string
+    codeChallengeMethod: string
+    state: string
+    approved: boolean
+}
+
 @Injectable({providedIn: 'root'})
 export class StocksService {
     private http = inject(HttpClient);
@@ -244,6 +259,14 @@ export class StocksService {
 
     loginAccount(obj: object): Observable<AccountStatus> {
         return this.http.post<AccountStatus>('/api/account/login', obj)
+    }
+
+    getOAuthClient(clientId: string, redirectUri: string): Observable<OAuthClient> {
+        return this.http.get<OAuthClient>('/api/oauth/client', {params: {clientId, redirectUri}})
+    }
+
+    submitOAuthConsent(consent: OAuthConsent): Observable<{ redirectUrl: string }> {
+        return this.http.post<{ redirectUrl: string }>('/api/oauth/consent', consent)
     }
 
     requestPasswordReset(obj: object): Observable<object> {

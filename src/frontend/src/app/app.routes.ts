@@ -11,6 +11,7 @@ import {LandingComponent} from "./landing/landing.component";
 import {ProfileComponent} from "./profile/profile.component";
 import {ProfileCreateComponent} from "./profile/profile-create.component";
 import {ProfileLoginComponent} from "./profile/profile-login.component";
+import {OAuthConsentComponent} from "./oauth-consent/oauth-consent.component";
 import {ProfileVerifyComponent} from "./profile/profile-verify.component";
 import {ProfilePasswordResetComponent} from "./profile/profile-passwordreset.component";
 import {AccountTransactionsComponent} from "./profile/account-transactions.component";
@@ -74,6 +75,7 @@ export const routes: Routes = [
     {path: 'profile/create', component: ProfileCreateComponent},
     {path: 'profile/create/:plan', component: ProfileCreateComponent},
     {path: 'profile/login', component: ProfileLoginComponent},
+    {path: 'oauth/consent', component: OAuthConsentComponent, canActivate: [AuthGuard], title: 'Authorize Access'},
     {path: 'profile/verify', component: ProfileVerifyComponent},
     {path: 'profile/passwordreset/:id', component: ProfilePasswordResetComponent},
     {path: 'profile/transactions', component: AccountTransactionsComponent, canActivate: [AuthGuard]},

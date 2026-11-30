@@ -7,6 +7,8 @@ const PROXY_CONFIG = [
   {
     context: [
         "/api",
+        "/mcp",
+        "/.well-known",
         "/hangfire"
     ],
     target: target,

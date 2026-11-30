@@ -24,6 +24,7 @@
         <Compile Include="Alerts\Reminders.fs" />
         <Compile Include="Adapters\IAccountStorage.fs" />
         <Compile Include="Adapters\IPortfolioStorage.fs" />
+        <Compile Include="Adapters\IOAuthStorage.fs" />
         <Compile Include="Adapters\Logging.fs" />
         <Compile Include="Adapters\CSV.fs" />
         <Compile Include="Adapters\Email.fs" />
@@ -49,6 +50,7 @@
         <Compile Include="Options\Import.fs"/>
         <Compile Include="Options\MonitoringServices.fs" />
         <Compile Include="Accounts\Handlers.fs"/>
+        <Compile Include="OAuth\OAuthHandler.fs" />
         <Compile Include="Accounts\RefreshBrokerageConnectionService.fs" />
         <Compile Include="Admin\AdminCleanUp.fs"/>
         <Compile Include="Admin\Handlers.fs"/>
@@ -68,6 +70,10 @@
         <Compile Include="Stocks\ListsHandler.fs" />
         <Compile Include="Stocks\PendingStockPositionsHandler.fs" />
         <Compile Include="Stocks\StocksHandler.fs" />
+        <Compile Include="Mcp\McpTypes.fs" />
+        <Compile Include="Mcp\McpMapping.fs" />
+        <Compile Include="Mcp\AccountSummary.fs" />
+        <Compile Include="Mcp\McpHandler.fs" />
         <Compile Include="ImportTransactions.fs"/>
         <Compile Include="Routines\Handler.fs" />
     </ItemGroup>
