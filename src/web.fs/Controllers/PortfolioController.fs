@@ -37,13 +37,15 @@ type PortfolioController(stockPositionHandler: StockPositionHandler, optionsHand
     }
 
     [<HttpGet("stockpositions/simulate/trades")>]
-    member this.Trade([<FromQuery>] closePositionIfOpenAtTheEnd: bool, [<FromQuery>] numberOfTrades: int) : Task<ActionResult> =
+    member this.Trade([<FromQuery>] closePositionIfOpenAtTheEnd: bool, [<FromQuery>] numberOfTrades: int, [<FromQuery>] strategy: string) : Task<ActionResult> =
+        let strategy = if String.IsNullOrWhiteSpace(strategy) then None else Some strategy
         this.OkOrError(
             stockPositionHandler.Handle(
                 {
                     SimulateUserTrades.UserId = this.User.Identifier()
                     NumberOfTrades = numberOfTrades
                     ClosePositionIfOpenAtTheEnd = closePositionIfOpenAtTheEnd
+                    Strategy = strategy
                 }
             )
         )
@@ -57,13 +59,15 @@ type PortfolioController(stockPositionHandler: StockPositionHandler, optionsHand
         )
 
     [<HttpGet("stockpositions/simulate/trades/export")>]
-    member this.SimulateTradesExport([<FromQuery>] closePositionIfOpenAtTheEnd: bool, [<FromQuery>] numberOfTrades: int) : Task<ActionResult> =
+    member this.SimulateTradesExport([<FromQuery>] closePositionIfOpenAtTheEnd: bool, [<FromQuery>] numberOfTrades: int, [<FromQuery>] strategy: string) : Task<ActionResult> =
+        let strategy = if String.IsNullOrWhiteSpace(strategy) then None else Some strategy
         this.GenerateExport(
             stockPositionHandler.HandleExport(
                 {
                     ExportUserSimulatedTrades.UserId = this.User.Identifier()
                     NumberOfTrades = numberOfTrades
                     ClosePositionIfOpenAtTheEnd = closePositionIfOpenAtTheEnd
+                    Strategy = strategy
                 }
             )
         )

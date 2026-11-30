@@ -50,6 +50,9 @@ export class StockTradingSimulationsComponent implements OnInit {
     errors: string[];
     numberOfTrades: number = 40;
     closePositions: boolean = true;
+    // strategy label trades must have to be simulated, empty for all
+    strategy: string = '';
+    availableStrategies: string[] = [];
     loading: boolean = false;
     benchmarkTickers: string[] = this.loadBenchmarkTickers();
     benchmarks: {ticker: string, prices: PriceBar[] }[] = [];
@@ -71,21 +74,44 @@ export class StockTradingSimulationsComponent implements OnInit {
                 this.numberOfTrades = parseInt(n);
             }
 
+            if (queryParams['strategy']) {
+                this.strategy = queryParams['strategy'];
+            }
+
+        }, error => {
+            this.errors = GetErrors(error);
+        });
+
+        this.loadAvailableStrategies();
+    }
+
+    private loadAvailableStrategies() {
+        // keep the current selection visible until the full list arrives
+        this.availableStrategies = this.strategy ? [this.strategy] : [];
+
+        this.stockPositions.getPastTradingPerformance().subscribe(response => {
+            // long term positions are never simulated
+            this.availableStrategies = response.availableStrategies.filter(s => s !== 'longterm' && s !== 'longterminterest');
+            if (!this.availableStrategies.includes(this.strategy)) {
+                this.strategy = '';
+            }
         }, error => {
             this.errors = GetErrors(error);
         });
     }
-    
+
     simulateTrades() {
         this.loading = true
         this.errors = [];
         this.benchmarks = [];
         this.benchmarksSubscription?.unsubscribe();
-        this.stockPositions.simulatePositions(this.closePositions, this.numberOfTrades).subscribe(results => {
+        this.stockPositions.simulatePositions(this.closePositions, this.numberOfTrades, this.strategy).subscribe(results => {
             this.results = results.sort((a, b) => b.performance.profit - a.performance.profit);
-            this.resetMissingStrategies();
             this.loading = false;
-            this.fetchBenchmarks();
+            if (this.results.length > 0) {
+                this.resetMissingStrategies();
+                this.fetchBenchmarks();
+            }
         }, error => {
             this.errors = GetErrors(error)
             this.loading = false;
@@ -110,7 +136,7 @@ export class StockTradingSimulationsComponent implements OnInit {
         localStorage.setItem(BENCHMARK_TICKERS_STORAGE_KEY, JSON.stringify(tickers));
 
         // results already on screen: refresh the comparison without rerunning the simulation
-        if (this.results && !this.loading) {
+        if (this.results?.length > 0 && !this.loading) {
             this.fetchBenchmarks();
         }
     }
@@ -134,6 +160,7 @@ export class StockTradingSimulationsComponent implements OnInit {
         sessionStorage.setItem(SELECTIONS_STORAGE_KEY, JSON.stringify({
             numberOfTrades: this.numberOfTrades,
             closePositions: this.closePositions,
+            strategy: this.strategy,
             mainStrategy: this.mainStrategy,
             alternateStrategy: this.alternateStrategy
         }));
@@ -148,6 +175,7 @@ export class StockTradingSimulationsComponent implements OnInit {
             // the number input is null while empty, keep the default in that case
             this.numberOfTrades = stored.numberOfTrades ?? this.numberOfTrades;
             this.closePositions = stored.closePositions ?? this.closePositions;
+            this.strategy = stored.strategy ?? this.strategy;
             this.mainStrategy = stored.mainStrategy ?? this.mainStrategy;
             this.alternateStrategy = stored.alternateStrategy ?? this.alternateStrategy;
         } catch {
@@ -232,7 +260,7 @@ export class StockTradingSimulationsComponent implements OnInit {
     }
 
     getExportUrl() {
-        return this.stockPositions.simulatePositionsExportUrl(this.closePositions, this.numberOfTrades);
+        return this.stockPositions.simulatePositionsExportUrl(this.closePositions, this.numberOfTrades, this.strategy);
     }
 }
 

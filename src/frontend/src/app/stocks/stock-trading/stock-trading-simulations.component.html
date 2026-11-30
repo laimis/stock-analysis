@@ -4,6 +4,15 @@
     <label for="numTradesInput" class="form-label">Number of trades to simulate:</label>
     <input type="number" class="form-control" id="numTradesInput" [(ngModel)]="numberOfTrades" (ngModelChange)="saveSelections()" min="1" [disabled]="loading">
   </div>
+  <div class="mb-3">
+    <label for="strategyFilter" class="form-label">Strategy:</label>
+    <select class="form-select" id="strategyFilter" [(ngModel)]="strategy" (ngModelChange)="saveSelections()" [disabled]="loading">
+      <option value="">All</option>
+      @for (s of availableStrategies; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+  </div>
   <div class="form-check form-switch">
     <input class="form-check-input" type="checkbox" id="closePositionsSwitch" [(ngModel)]="closePositions" (ngModelChange)="saveSelections()" [disabled]="loading">
     <label class="form-check-label" for="closePositionsSwitch">Close positions at end of simulations</label>
@@ -34,7 +43,10 @@
   @if (loading) {
     <app-loading></app-loading>
   }
-  @if (results) {
+  @if (results?.length === 0 && !loading) {
+    <div class="text-muted mt-3">No matching closed trades with a stop price to simulate.</div>
+  }
+  @if (results?.length > 0) {
     <section>
       <h3>Results</h3>
       <div class="row mb-3">
@@ -61,7 +73,7 @@
       </div>
     </section>
   }
-  @if (results) {
+  @if (results?.length > 0) {
     <section>
       <!-- section to select the strategy to view -->
       <div class="mb-3">

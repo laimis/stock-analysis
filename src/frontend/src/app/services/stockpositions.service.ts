@@ -42,9 +42,9 @@ export class StockPositionsService {
         )
     }
 
-    simulatePositions(closePositionIfOpenAtTheEnd: boolean, numberOfTrades: number): Observable<TradingStrategyPerformance[]> {
+    simulatePositions(closePositionIfOpenAtTheEnd: boolean, numberOfTrades: number, strategy: string = ''): Observable<TradingStrategyPerformance[]> {
         return this.http.get<TradingStrategyPerformance[]>(
-            `/api/portfolio/stockpositions/simulate/trades?numberOfTrades=${numberOfTrades}&closePositionIfOpenAtTheEnd=${closePositionIfOpenAtTheEnd}`
+            `/api/portfolio/stockpositions/simulate/trades?numberOfTrades=${numberOfTrades}&closePositionIfOpenAtTheEnd=${closePositionIfOpenAtTheEnd}&strategy=${encodeURIComponent(strategy)}`
         )
     }
     
@@ -52,8 +52,8 @@ export class StockPositionsService {
         return this.http.get<SimulationNotices>('/api/portfolio/stockpositions/simulate/opentrades/notices')
     }
 
-    simulatePositionsExportUrl(closePositionIfOpenAtTheEnd: boolean, numberOfTrades: number): string {
-        return `/api/portfolio/stockpositions/simulate/trades/export?numberOfTrades=${numberOfTrades}&closePositionIfOpenAtTheEnd=${closePositionIfOpenAtTheEnd}`
+    simulatePositionsExportUrl(closePositionIfOpenAtTheEnd: boolean, numberOfTrades: number, strategy: string = ''): string {
+        return `/api/portfolio/stockpositions/simulate/trades/export?numberOfTrades=${numberOfTrades}&closePositionIfOpenAtTheEnd=${closePositionIfOpenAtTheEnd}&strategy=${encodeURIComponent(strategy)}`
     }
 
     getStrategyProfitPoints(positionId: string, numberOfPoints: number): Observable<StrategyProfitPoint[]> {
