@@ -9,6 +9,24 @@
     <label class="form-check-label" for="closePositionsSwitch">Close positions at end of simulations</label>
   </div>
   <div class="mt-3">
+    <span class="me-2">Benchmarks to compare against:</span>
+    @for (ticker of benchmarkTickers; track ticker) {
+      <span class="badge bg-secondary me-1">
+        {{ ticker }}
+        <button type="button" class="btn-close btn-close-white ms-1" [attr.aria-label]="'Remove ' + ticker"
+                (click)="removeBenchmark(ticker)" [disabled]="loading"></button>
+      </span>
+    } @empty {
+      <span class="text-muted">none</span>
+    }
+    <app-stock-search
+      class="d-block mt-2"
+      [label]="null"
+      placeholder="Add a benchmark symbol"
+      (tickerSelected)="addBenchmark($event)">
+    </app-stock-search>
+  </div>
+  <div class="mt-3">
     <button class="btn btn-primary" (click)="simulateTrades()" [disabled]="loading">Simulate trades</button>
   </div>
 

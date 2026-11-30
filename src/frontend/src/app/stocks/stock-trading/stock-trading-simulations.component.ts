@@ -8,8 +8,8 @@ import {
     TradingStrategyPerformance} from '../../services/stocks.service';
 import {GetErrors} from 'src/app/services/utils';
 import {StockPositionsService} from "../../services/stockpositions.service";
-import {catchError, tap} from "rxjs/operators";
-import {forkJoin} from "rxjs";
+import {catchError, map} from "rxjs/operators";
+import {forkJoin, of, Subscription} from "rxjs";
 import { FormsModule } from '@angular/forms';
 import { ErrorDisplayComponent } from 'src/app/shared/error-display/error-display.component';
 import { LoadingComponent } from 'src/app/shared/loading/loading.component';
@@ -17,6 +17,10 @@ import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import { StockLinkAndTradingviewLinkComponent } from "src/app/shared/stocks/stock-link-and-tradingview-link.component";
 import { StockTradingStrategiesComponent } from "src/app/shared/stocks/stock-trading-strategies.component";
 import { ParsedDatePipe } from "../../services/parsedDate.filter";
+import { StockSearchComponent } from "../stock-search/stock-search.component";
+
+const DEFAULT_BENCHMARK_TICKERS = ["SPY", "QQQ", "ARKK", "IWM"];
+const BENCHMARK_TICKERS_STORAGE_KEY = 'simulationBenchmarkTickers';
 
 @Component({
     selector: 'app-stock-trading-simulations',
@@ -30,7 +34,8 @@ import { ParsedDatePipe } from "../../services/parsedDate.filter";
     PercentPipe, DatePipe, CurrencyPipe,
     StockLinkAndTradingviewLinkComponent,
     StockTradingStrategiesComponent,
-    ParsedDatePipe
+    ParsedDatePipe,
+    StockSearchComponent
 ]
 })
 
@@ -44,7 +49,9 @@ export class StockTradingSimulationsComponent implements OnInit {
     numberOfTrades: number = 40;
     closePositions: boolean = true;
     loading: boolean = false;
+    benchmarkTickers: string[] = this.loadBenchmarkTickers();
     benchmarks: {ticker: string, prices: PriceBar[] }[] = [];
+    private benchmarksSubscription: Subscription;
 
     ngOnInit() {
         this.route.queryParams.subscribe(queryParams => {
@@ -68,6 +75,7 @@ export class StockTradingSimulationsComponent implements OnInit {
         this.loading = true
         this.errors = [];
         this.benchmarks = [];
+        this.benchmarksSubscription?.unsubscribe();
         this.stockPositions.simulatePositions(this.closePositions, this.numberOfTrades).subscribe(results => {
             this.results = results.sort((a, b) => b.performance.profit - a.performance.profit);
             this.loading = false;
@@ -78,6 +86,41 @@ export class StockTradingSimulationsComponent implements OnInit {
         });
     }
     
+    addBenchmark(value: string) {
+        const ticker = value?.trim().toUpperCase();
+        if (!ticker || this.benchmarkTickers.includes(ticker)) {
+            return;
+        }
+
+        this.updateBenchmarkTickers([...this.benchmarkTickers, ticker]);
+    }
+
+    removeBenchmark(ticker: string) {
+        this.updateBenchmarkTickers(this.benchmarkTickers.filter(t => t !== ticker));
+    }
+
+    private updateBenchmarkTickers(tickers: string[]) {
+        this.benchmarkTickers = tickers;
+        localStorage.setItem(BENCHMARK_TICKERS_STORAGE_KEY, JSON.stringify(tickers));
+
+        // results already on screen: refresh the comparison without rerunning the simulation
+        if (this.results && !this.loading) {
+            this.fetchBenchmarks();
+        }
+    }
+
+    private loadBenchmarkTickers(): string[] {
+        try {
+            const stored = JSON.parse(localStorage.getItem(BENCHMARK_TICKERS_STORAGE_KEY));
+            if (Array.isArray(stored)) {
+                return stored;
+            }
+        } catch {
+            // unreadable value, use the defaults
+        }
+        return [...DEFAULT_BENCHMARK_TICKERS];
+    }
+
     mainStrategy:string = 'Actual trades ⭐';
     alternateStrategy:string = '';
     
@@ -111,31 +154,30 @@ export class StockTradingSimulationsComponent implements OnInit {
         const earliestDate = earliest.substring(0, earliest.indexOf('T'));
         const latestDate = latest.substring(0, latest.indexOf('T'));
         
-        const benchmarkTickers = ["SPY", "QQQ", "ARKK", "IWM"];
-        const observables = benchmarkTickers.map(benchmark =>
-            this.stocks.getStockPricesForDates(benchmark, PriceFrequency.Daily, earliestDate, latestDate).pipe(
-                tap(
-                    prices => {
-                        this.benchmarks.push({ticker: benchmark, prices: prices.prices});
-                    }
-                ),
-                catchError(error => {
-                    this.errors = GetErrors(error);
-                    return [];
-                })
+        this.benchmarksSubscription?.unsubscribe();
+        this.errors = [];
+
+        if (this.benchmarkTickers.length === 0) {
+            this.benchmarks = [];
+            return;
+        }
+
+        const observables = this.benchmarkTickers.map(ticker =>
+            this.stocks.getStockPricesForDates(ticker, PriceFrequency.Daily, earliestDate, latestDate).pipe(
+                map(({prices}) => ({
+                    ticker,
+                    prices,
+                    errors: prices.length === 0 ? ['no prices found'] : []
+                })),
+                // one bad ticker should not prevent the rest from showing
+                catchError(error => of({ticker, prices: [] as PriceBar[], errors: GetErrors(error)}))
             )
         )
-        
-        // wait for all observables to complete
-        forkJoin(observables).subscribe(
-            () => {
-                console.log('Benchmark prices fetched:', this.benchmarks);
-            },
-            error => {
-                // Handle any errors that occurred
-                this.errors = GetErrors(error);
-            }
-        );
+
+        this.benchmarksSubscription = forkJoin(observables).subscribe(fetched => {
+            this.benchmarks = fetched.filter(b => b.prices.length > 0);
+            this.errors = fetched.flatMap(b => b.errors.map(e => `${b.ticker}: ${e}`));
+        });
     }
 
     backgroundCssClassForActual(results: TradingStrategyPerformance[], strategyIndex: number, positionIndex: number) {
