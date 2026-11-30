@@ -129,7 +129,7 @@ type ReportsController(service: ReportsHandler) =
         service.Handle({WeeklySummaryQuery.Period = period; UserId = this.User.Identifier()})
 
     [<HttpGet("transactions")>]
-    member this.Transactions(ticker: string, groupBy: string, show: string, txType: string) =
+    member this.Transactions(ticker: string, groupBy: string, show: string) =
         let tickerOption =
             if String.IsNullOrWhiteSpace(ticker) then None
             else Some(Ticker(ticker))
@@ -139,7 +139,6 @@ type ReportsController(service: ReportsHandler) =
                     TransactionsQuery.UserId = this.User.Identifier()
                     Show = show
                     GroupBy = groupBy
-                    TxType = txType
                     Ticker = tickerOption
                 }
             )

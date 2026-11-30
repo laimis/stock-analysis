@@ -128,20 +128,6 @@ export class ProfileComponent implements OnInit {
         )
     }
 
-    importCrypto($event) {
-
-        this.markProgress('Importing crypto')
-
-        const formData: FormData = this.getFormData($event);
-
-        this.service.importCrypto(formData).subscribe(
-            _ => {
-                this.markSuccess('Crypto imported')
-            },
-            e => this.markError(e)
-        )
-    }
-
     private getFormData($event: Event) {
         const file = ($event.target as HTMLInputElement).files[0];
         const formData: FormData = new FormData();

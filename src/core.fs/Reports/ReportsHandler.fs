@@ -5,7 +5,6 @@ open System.Collections.Generic
 open System.ComponentModel.DataAnnotations
 open System.Globalization
 open System.Threading.Tasks
-open core.Cryptos
 open core.Shared
 open core.fs
 open core.fs.Accounts
@@ -78,7 +77,6 @@ type TransactionsQuery =
         UserId: UserId
         Show:string
         GroupBy:string
-        TxType:string
         Ticker:Ticker option
     }
 
@@ -1100,7 +1098,7 @@ type ReportsHandler(accounts:IAccountStorage,brokerage:IBrokerage,marketHours:IM
             let description = $"{o.UnderlyingTicker} {spreadDescription}"
             Transaction.PLTx(o.PositionId |> OptionPositionId.guid, o.UnderlyingTicker, description, o.Cost |> Option.defaultValue 0m, o.Profit * 100m, o.Closed.Value, true)
             
-        let toTransactionsView (stockPositions:StockPositionState seq) (options:OptionPositionState seq) (cryptos:OwnedCrypto seq) =
+        let toTransactionsView (stockPositions:StockPositionState seq) (options:OptionPositionState seq) =
             let stocks = stockPositions |> Seq.map StockPositionWithCalculations |> Seq.toArray
             let tickers =
                 stocks
@@ -1142,25 +1140,14 @@ type ReportsHandler(accounts:IAccountStorage,brokerage:IBrokerage,marketHours:IM
                     |> Seq.map toSharedTransactionForOption
                 | false -> Seq.empty
                 
-            let cryptoTransactions =
-                match query.Show = "cryptos" || query.Show = null with
-                | true ->
-                    cryptos
-                    |> Seq.filter (fun c -> query.Ticker.IsNone || c.State.Token = query.Ticker.Value.Value)
-                    |> Seq.collect _.State.Transactions
-                    |> Seq.map _.ToSharedTransaction()
-                    |> Seq.filter (fun t -> if query.TxType = "pl" then t.IsPL else t.IsPL |> not)
-                | false -> Seq.empty
-                
-            let log = stockTransactions |> Seq.append stockDividends |> Seq.append stockFees |> Seq.append optionTransactions |> Seq.append cryptoTransactions
+            let log = stockTransactions |> Seq.append stockDividends |> Seq.append stockFees |> Seq.append optionTransactions
                 
             TransactionsView(log, query.GroupBy, tickers);
             
         let! stocks = storage.GetStockPositions(query.UserId)
         let! options = storage.GetOptionPositions(query.UserId)
-        let! cryptos = storage.GetCryptos(query.UserId)
         
-        let transactionsView = toTransactionsView stocks options cryptos 
+        let transactionsView = toTransactionsView stocks options
         
         return transactionsView |> Ok
     }

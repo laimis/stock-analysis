@@ -2,7 +2,6 @@ namespace core.fs.Portfolio
 
 open System
 open Microsoft.FSharp.Collections
-open core.Cryptos
 open core.Shared
 open core.Stocks
 open core.fs
@@ -338,11 +337,10 @@ type TradingPerformanceContainerView(inputPositions:StockPositionWithCalculation
     member _.Performances = performances    
     member _.Trends = trends
             
-type PortfolioView(stocks:StockPositionWithCalculations seq, options:OptionPositionView seq, cryptos:OwnedCryptoState seq) =
+type PortfolioView(stocks:StockPositionWithCalculations seq, options:OptionPositionView seq) =
     
     member this.Stocks = stocks
     member this.Options = options
-    member this.Cryptos = cryptos
 
 type TradingEntriesView =
     {

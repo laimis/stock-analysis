@@ -2,7 +2,6 @@ namespace core.fs.Adapters.Storage
 
 open System.Collections.Generic
 open System.Threading.Tasks
-open core.Cryptos
 open core.Routines
 open core.Stocks
 open core.fs.Accounts
@@ -32,7 +31,3 @@ type IPortfolioStorage =
     abstract member SaveOptionPosition : userId:UserId -> previousState:OptionPositionState option -> newState:OptionPositionState -> Task
     abstract member DeleteOptionPosition : userId:UserId -> previousState:OptionPositionState option -> newState:OptionPositionState -> Task
     
-    abstract member GetCrypto : token:string -> userId:UserId -> Task<OwnedCrypto>
-    abstract member GetCryptoByCryptoId : id:System.Guid -> userId:UserId -> Task<OwnedCrypto>
-    abstract member GetCryptos : userId:UserId -> Task<IEnumerable<OwnedCrypto>>
-    abstract member SaveCrypto : crypto:OwnedCrypto -> userId:UserId -> Task

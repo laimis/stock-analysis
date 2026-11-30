@@ -539,13 +539,11 @@ type StockPositionHandler(accounts:IAccountStorage,brokerage:IBrokerage,csvWrite
     member this.Handle (query:PortfolioHoldingsQuery) : Task<Result<PortfolioView,ServiceError>> = task {
         let! stocks = query.UserId |> storage.GetStockPositions
         let! options = query.UserId |> storage.GetOptionPositions
-        let! cryptos = query.UserId |> storage.GetCryptos
         
         let openStocks = stocks |> Seq.filter _.IsOpen |> Seq.map StockPositionWithCalculations
         let openOptions = options|> Seq.filter _.IsOpen |> Seq.map (fun o -> OptionPositionView(o, None))
-        let openCryptos = cryptos |> Seq.map _.State
         
-        let view = PortfolioView(openStocks, openOptions, openCryptos)
+        let view = PortfolioView(openStocks, openOptions)
             
         return view |> Ok 
     }

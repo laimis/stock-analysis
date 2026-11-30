@@ -26,7 +26,6 @@ export class TransactionsComponent implements OnInit {
     ticker: string = ""
     groupBy: string = "month"
     filterType: string = ""
-    txType: string = "pl"
     loading: boolean = true
     showDetails: string = ''
     errors: string[] = []
@@ -46,7 +45,7 @@ export class TransactionsComponent implements OnInit {
 
     loadData() {
         this.loading = true
-        this.stockService.reportTransactions(this.ticker, this.groupBy, this.filterType, this.txType).subscribe(r => {
+        this.stockService.reportTransactions(this.ticker, this.groupBy, this.filterType).subscribe(r => {
             this.response = r
             this.loading = false
             this.title.setTitle("Transactions - Nightingale Trading")
@@ -71,11 +70,6 @@ export class TransactionsComponent implements OnInit {
         this.loadData()
     }
 
-    txTypeSelected(txType: string) {
-        this.txType = txType
-        this.loadData()
-    }
-    
     // pl breakdown chart toggling
     showCharts = false;
     selectedChartType = 'all';

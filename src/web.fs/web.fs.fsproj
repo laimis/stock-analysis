@@ -22,7 +22,6 @@
         <Compile Include="Controllers/TransactionsController.fs" />
         <Compile Include="Controllers/PendingPositionsController.fs" />
         <Compile Include="Controllers/OptionsController.fs" />
-        <Compile Include="Controllers/CryptosController.fs" />
         <Compile Include="Controllers/StocksController.fs" />
         <Compile Include="Controllers/StockListsController.fs" />
         <Compile Include="Controllers/RoutinesController.fs" />

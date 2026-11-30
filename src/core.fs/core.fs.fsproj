@@ -12,7 +12,6 @@
         <Compile Include="Shared.fs" />
         <Compile Include="Routines\Routine.fs" />
         <Compile Include="Stocks\PendingStockPosition.fs" />
-        <Compile Include="Cryptos\OwnedCrypto.fs" />
         <Compile Include="Accounts\UserState.fs" />
         <Compile Include="Accounts.fs" />
         <Compile Include="Stocks.fs" />
@@ -26,7 +25,6 @@
         <Compile Include="Adapters\IAccountStorage.fs" />
         <Compile Include="Adapters\IPortfolioStorage.fs" />
         <Compile Include="Adapters\Logging.fs" />
-        <Compile Include="Adapters\Cryptos.fs" />
         <Compile Include="Adapters\CSV.fs" />
         <Compile Include="Adapters\Email.fs" />
         <Compile Include="Adapters\SEC.fs" />
@@ -60,8 +58,6 @@
         <Compile Include="Alerts\AlertsHandler.fs"/>
         <Compile Include="Brokerage\Handlers.fs"/>
         <Compile Include="Brokerage\MonitoringServices.fs" />
-        <Compile Include="Cryptos\Import.fs"/>
-        <Compile Include="Cryptos\Handlers.fs"/>
         <Compile Include="Reports\ReportsHandler.fs" />
         <Compile Include="Reports\WeeklySummaryEmailService.fs" />
         <Compile Include="Portfolio\Views.fs"/>

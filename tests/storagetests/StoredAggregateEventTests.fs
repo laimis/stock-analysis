@@ -3,7 +3,6 @@ module storagetests.StoredAggregateEventTests
 open System
 open Newtonsoft.Json
 open Xunit
-open core.Cryptos
 open core.fs.Options
 open core.Routines
 open storage.shared
@@ -13,26 +12,24 @@ let private ``when`` = DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.Zero)
 [<Fact>]
 let MovedCoreEvent_RoundTrips_AndLoadsFromLegacyAssemblyName () =
     let userId = Guid.NewGuid()
-    let original = CryptoPurchased(Guid.NewGuid(), Guid.NewGuid(), ``when``, userId, "BTC", 1.5m, 100m, "notes")
+    let original = RoutineCreated(Guid.NewGuid(), Guid.NewGuid(), ``when``, "desc", "name", userId)
 
     let json = StoredAggregateEvent.serializeEvent original
-    let restored = Assert.IsType<CryptoPurchased>(StoredAggregateEvent.deserializeEvent json)
+    let restored = Assert.IsType<RoutineCreated>(StoredAggregateEvent.deserializeEvent json)
 
-    Assert.Contains("\"$type\":\"core.Cryptos.CryptoPurchased, core.fs\"", json)
+    Assert.Contains("\"$type\":\"core.Routines.RoutineCreated, core.fs\"", json)
     Assert.Equal(original.Id, restored.Id)
     Assert.Equal(original.AggregateId, restored.AggregateId)
     Assert.Equal(original.When, restored.When)
     Assert.Equal(userId, restored.UserId)
-    Assert.Equal("BTC", restored.Token)
-    Assert.Equal(1.5m, restored.Quantity)
-    Assert.Equal(100m, restored.DollarAmountSpent)
-    Assert.Equal("notes", restored.Notes)
+    Assert.Equal("desc", restored.Description)
+    Assert.Equal("name", restored.Name)
 
     // same event as persisted before it moved out of the C# core assembly
     let legacyJson = json.Replace(", core.fs\"", ", core\"")
-    let legacy = Assert.IsType<CryptoPurchased>(StoredAggregateEvent.deserializeEvent legacyJson)
+    let legacy = Assert.IsType<RoutineCreated>(StoredAggregateEvent.deserializeEvent legacyJson)
     Assert.Equal(original.Id, legacy.Id)
-    Assert.Equal(100m, legacy.DollarAmountSpent)
+    Assert.Equal("name", legacy.Name)
 
 [<Fact>]
 let RoutineEventStoredUnderCoreAssembly_Loads () =

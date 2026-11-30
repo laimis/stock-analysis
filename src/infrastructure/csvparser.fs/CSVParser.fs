@@ -19,7 +19,7 @@ type CSVParser() =
                         CultureInfo.InvariantCulture,
                         PrepareHeaderForMatch = (fun args ->
                             // remove spaces and capitalize the first letter so that
-                            // CSVs produced by various services like Coinbase, TD Ameritrade, etc.
+                            // CSVs produced by various services like TD Ameritrade, etc.
                             // can be parsed correctly
                             let spacesRemoved = Regex.Replace(args.Header, @"\s", String.Empty)
                             if spacesRemoved.Length > 0 then

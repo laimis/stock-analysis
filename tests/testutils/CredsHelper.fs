@@ -17,6 +17,4 @@ type CredsHelper =
     static member private ReadSecret(fileName: string) =
         Path.Combine(CredsHelper.FindSolutionRoot(), fileName) |> File.ReadAllText
 
-    static member GetCoinMarketCapToken() = CredsHelper.ReadSecret "coinmarketcap_secret"
-
     static member GetDbCreds() = CredsHelper.ReadSecret "postgres_secret"

@@ -33,14 +33,12 @@
     <Compile Include="Alerts\AlertsHandlerTests.fs" />
     <Compile Include="Routines\RoutineTests.fs" />
     <Compile Include="Stocks\PendingStockPositionTests.fs" />
-    <Compile Include="Cryptos\OwnedCryptoTests.fs" />
     <Compile Include="Accounts\UserTests.fs" />
     <Compile Include="Shared\AggregateEventTests.fs" />
     <Compile Include="Shared\TickerTests.fs" />
     <Compile Include="Adapters\ExportResponseTests.fs" />
     <Compile Include="Adapters\OptionDetailTests.fs" />
     <Compile Include="Alerts\StockAlertContainerTests.fs" />
-    <Compile Include="Cryptos\CoinbaseProContainerTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

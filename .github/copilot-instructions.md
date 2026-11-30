@@ -1,7 +1,7 @@
 # NGTDTrading - AI Coding Agent Instructions
 
 ## Project Overview
-Nightingale Trading (aka NGTDTrading) is a stock, options, and crypto portfolio tracking application built in **F#** on .NET with an Angular frontend. The system uses **event sourcing** for data persistence with PostgreSQL. All .NET code, including tests, is F#; write new code in F#.
+Nightingale Trading (aka NGTDTrading) is a stock and options portfolio tracking application built in **F#** on .NET with an Angular frontend. The system uses **event sourcing** for data persistence with PostgreSQL. All .NET code, including tests, is F#; write new code in F#.
 
 ## Architecture
 
@@ -55,7 +55,7 @@ tests/*            → xUnit test projects (F#)
 ### Dependency Injection (src/infrastructure/di.fs/DIHelper.fs)
 - Central DI registration in `DIHelper.RegisterServices()`
 - Storage requires environment variable `storage` set to "postgres"
-- External API keys loaded from configuration (IEX, CoinMarketCap, Schwab, etc.)
+- External API keys loaded from configuration (IEX, Schwab, etc.)
 
 ### Angular Frontend Patterns
 - Services in `src/frontend/src/app/services/` (e.g., `stocks.service.ts`, `stockpositions.service.ts`)
@@ -85,7 +85,6 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
    set storage=postgres
    set DB_CNN=Server=...;Database=...;User id=...;password=...
    set IEXToken=your_token_here
-   set COINMARKETCAPToken=your_token_here
    ```
 2. **Run**: `dotnet run --project src/web.fs/web.fs.fsproj`
 3. Frontend served from `wwwroot/` (build Angular separately if developing UI)
@@ -108,10 +107,6 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
 ### Brokerage
 - **Schwab API**: Account sync, positions, orders (F# client in `infrastructure/schwabclient`)
 - OAuth flow managed in `src/web.fs/Controllers/BrokerageController.fs`
-
-### Crypto
-- **CoinMarketCap API**: Crypto prices and metadata (adapter in `infrastructure/coinmarketcap`)
-- Token required in `COINMARKETCAPToken` config
 
 ### Notifications
 - **AmazonSES**: Email alerts (wrapper in `infrastructure/emailclient`), email templates use scriban templates

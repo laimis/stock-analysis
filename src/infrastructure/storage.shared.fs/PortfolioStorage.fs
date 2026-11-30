@@ -3,7 +3,6 @@ namespace storage.shared
 open System
 open System.Linq
 open System.Threading.Tasks
-open core.Cryptos
 open core.fs.Accounts
 open core.fs.Adapters.Storage
 open core.fs.Options
@@ -17,7 +16,7 @@ type PortfolioStorage(aggregateStorage: IAggregateStorage, blobStorage: IBlobSto
     // Entity type constants
     let _stock_entity = "ownedstock3"
     let _option_entity = "soldoption3"
-    let _crypto_entity = "ownedcrypto"
+    let _crypto_entity = "ownedcrypto" // crypto support was removed, only used to delete leftover events
     let _routine_entity = "routine"
     let _pending_stock_position_entity = "pendingstockposition"
     let _stock_position_entity = "stockposition"
@@ -91,26 +90,6 @@ type PortfolioStorage(aggregateStorage: IAggregateStorage, blobStorage: IBlobSto
         do! aggregateStorage.DeleteAggregate(_option_position_entity, guid, userId)
     }
     
-    // Crypto methods
-    member this.GetCrypto (token: string) (userId: UserId) : Task<OwnedCrypto> = task {
-        let! cryptos = this.GetCryptos(userId)
-        return cryptos |> Seq.tryFind (fun s -> s.State.Token = token) |> Option.toObj
-    }
-    
-    member this.GetCryptoByCryptoId (cryptoId: Guid) (userId: UserId) : Task<OwnedCrypto> = task {
-        let! cryptos = this.GetCryptos(userId)
-        return cryptos |> Seq.tryFind (fun s -> s.Id = cryptoId) |> Option.toObj
-    }
-    
-    member this.SaveCrypto (crypto: OwnedCrypto) (userId: UserId) : Task =
-        this.Save(crypto, _crypto_entity, userId)
-    
-    member this.GetCryptos(userId: UserId) : Task<seq<OwnedCrypto>> = task {
-        let! list = aggregateStorage.GetEventsAsync(_crypto_entity, userId)
-        return list.GroupBy(fun e -> e.AggregateId)
-                   .Select(fun g -> OwnedCrypto(g))
-    }
-    
     // Routine methods
     member this.GetRoutines(userId: UserId) : Task<seq<Routine>> = task {
         let! list = aggregateStorage.GetEventsAsync(_routine_entity, userId)
@@ -166,7 +145,3 @@ type PortfolioStorage(aggregateStorage: IAggregateStorage, blobStorage: IBlobSto
         member this.GetRoutine routineId userId = this.GetRoutine routineId userId
         member this.SaveRoutine routine userId = this.SaveRoutine routine userId
         member this.DeleteRoutine routine userId = this.DeleteRoutine routine userId
-        member this.GetCrypto token userId = this.GetCrypto token userId
-        member this.GetCryptoByCryptoId id userId = this.GetCryptoByCryptoId id userId
-        member this.GetCryptos userId = this.GetCryptos userId
-        member this.SaveCrypto crypto userId = this.SaveCrypto crypto userId

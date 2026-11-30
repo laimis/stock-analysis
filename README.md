@@ -1,8 +1,8 @@
-# Project for tracking stock, option, and crypto currency buys and sells
+# Project for tracking stock and option buys and sells
 
-The site allows to track stock, option, and crypto currency purchases. Storage is managed using PostgreSQL.
+The site allows to track stock and option purchases. Storage is managed using PostgreSQL.
 
-Stock information is fetched using IEX API (https://iexcloud.io/docs/api/), and for crypto CoinMarketCap API (https://coinmarketcap.com/api) is used. For both you will need your own key when running the project.
+Stock information is fetched using IEX API (https://iexcloud.io/docs/api/). You will need your own key when running the project.
 # Current Build and Release status
 
 ![Build and test](https://github.com/laimis/stock-analysis/workflows/Build%20and%20test/badge.svg)

@@ -6,7 +6,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="CoinMarketCapClientTests.fs" />
     <Compile Include="SchwabClientTests.fs" />
   </ItemGroup>
 
@@ -31,7 +30,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\core.fs\core.fs.fsproj" />
-    <ProjectReference Include="..\..\..\src\infrastructure\coinmarketcap.fs\coinmarketcap.fs.fsproj" />
     <ProjectReference Include="..\..\..\src\infrastructure\schwabclient\schwabclient.fsproj" />
     <ProjectReference Include="..\..\testutils\testutils.fsproj" />
   </ItemGroup>

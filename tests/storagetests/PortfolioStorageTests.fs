@@ -3,7 +3,6 @@ module storagetests.PortfolioStorageTests
 
 open System
 open Xunit
-open core.Cryptos
 open core.fs.Accounts
 open core.fs.Adapters.Storage
 open core.fs.Options
@@ -132,39 +131,6 @@ let OwnedOption_WorksAsync () = task {
     do! storage.Delete userId
 
     let! afterDelete = storage.GetOptionPositions userId
-
-    Assert.Empty(afterDelete)
-}
-
-[<Fact>]
-let OwnedCryptoWorksAsync () = task {
-    let crypto = OwnedCrypto(Token("BTC"), IdentifierHelper.getUserId userId)
-
-    crypto.Purchase(10m, 2.1m, DateTimeOffset.UtcNow)
-
-    let storage = createStorage ()
-
-    do! storage.SaveCrypto crypto userId
-
-    let! loadedList = storage.GetCryptos userId
-
-    Assert.NotEmpty(loadedList)
-
-    let! loaded = storage.GetCrypto crypto.State.Token userId
-
-    Assert.Equal(loaded.State.Quantity, crypto.State.Quantity)
-
-    loaded.Purchase(5m, 5m, DateTimeOffset.UtcNow)
-
-    do! storage.SaveCrypto loaded userId
-
-    let! loaded = storage.GetCrypto loaded.State.Token (UserId loaded.State.UserId)
-
-    Assert.NotEqual(loaded.State.Quantity, crypto.State.Quantity)
-
-    do! storage.Delete userId
-
-    let! afterDelete = storage.GetCryptos userId
 
     Assert.Empty(afterDelete)
 }
