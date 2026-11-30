@@ -39,19 +39,7 @@ namespace core.fs.Alerts
     
     type Handler(container:StockAlertContainer,smsService:ISMSClient,alertEmailService:AlertEmailService,logger:ILogger,accountStorage:IAccountStorage) =
     
-        let deregisterStopPriceMonitoring userId ticker =
-            container.Deregister ticker Constants.StopLossIdentifier userId
-            
         interface IApplicationService
-            
-        member this.Handle(stockSold:StockSold) =
-            stockSold.Ticker |> Ticker |> deregisterStopPriceMonitoring (stockSold.UserId |> UserId)
-            
-        member this.Handle(stopPriceSet:StopPriceSet) =
-            stopPriceSet.Ticker |> Ticker |> deregisterStopPriceMonitoring (stopPriceSet.UserId |> UserId)
-            
-        member this.Handle(stopDeleted:StopDeleted) =
-            stopDeleted.Ticker |> Ticker |> deregisterStopPriceMonitoring (stopDeleted.UserId |> UserId)
             
         member this.Handle(query:QueryAlerts) =
             let alerts = 

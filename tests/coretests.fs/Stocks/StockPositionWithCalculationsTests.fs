@@ -72,7 +72,18 @@ let ``Short Close Price is accurate`` () =
     
 [<Fact>]
 let ``Short GainPct is accurate`` () =
-    Assert.Equal(0.18m, shortPosition.GainPct.Value, 2)
+    Assert.Equal(0.16m, shortPosition.GainPct.Value, 2)
+
+[<Fact>]
+let ``Losing short GainPct is measured against short sale price`` () =
+    let position =
+        StockPosition.openShort ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.sell 10m 100m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 10m 150m (DateTimeOffset.Parse("2020-02-25"))
+        |> StockPositionWithCalculations
+
+    position.GainPct |> should equal (Some -0.5m)
+    position.PLTransactions |> List.head |> _.GainPct |> should equal -0.5m
     
 [<Fact>]
 let ``Short Open Price Accurate`` () =
@@ -329,6 +340,29 @@ let ``Partially sold open position has no GainPct or RR`` () =
     position.GainPct |> should equal None
     position.RR |> should equal None
     
+[<Fact>]
+let ``Total acquired cost includes shares already sold`` () =
+    let position =
+        StockPosition.openLong ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 10m 30m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.sell 5m 35m (DateTimeOffset.Parse("2020-02-01"))
+        |> StockPosition.buy 5m 40m (DateTimeOffset.Parse("2020-02-02"))
+        |> StockPositionWithCalculations
+
+    position.TotalAcquiredCost |> should equal 500m
+    position.Cost |> should equal 350m
+
+[<Fact>]
+let ``Total acquired cost is positive for partially covered short`` () =
+    let position =
+        StockPosition.openShort ticker (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.sell 10m 30m (DateTimeOffset.Parse("2020-01-23"))
+        |> StockPosition.buy 5m 25m (DateTimeOffset.Parse("2020-02-01"))
+        |> StockPositionWithCalculations
+
+    position.TotalAcquiredCost |> should equal 300m
+    position.Cost |> should equal -150m
+
 [<Fact>]
 let ``Closed breakeven position has zero RR`` () =
     let position =

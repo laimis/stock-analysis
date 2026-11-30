@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <Compile Include="EventInfraAdjustments.fs" />
+    <Compile Include="EventTypeBinder.fs" />
     <Compile Include="StoredAggregateEvent.fs" />
     <Compile Include="IAggregateStorage.fs" />
     <Compile Include="IOutbox.fs" />
@@ -14,7 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\core.fs\core.fs.fsproj" />
-    <ProjectReference Include="..\..\core\core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,9 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>migrations</_Parameter1>
-    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

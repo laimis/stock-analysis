@@ -57,7 +57,7 @@ export class StockTradingPositionsComponent {
     getUnrealizedGainLoss(p: StockPosition) {
         const quote = this.getQuote(p);
         if (quote) {
-            return (quote.price - p.averageCostPerShare) * p.numberOfShares + p.profitWithoutDividendsAndFees;
+            return (quote.price - p.averageCostPerShare) * p.numberOfShares;
         }
         return 0;
     }
@@ -65,7 +65,8 @@ export class StockTradingPositionsComponent {
     getPercentGainLoss(p: StockPosition) {
         const quote = this.getQuote(p);
         if (quote) {
-            return (quote.price - p.averageCostPerShare) / p.averageCostPerShare;
+            const gain = (quote.price - p.averageCostPerShare) / p.averageCostPerShare;
+            return p.isShort ? -gain : gain;
         }
         return 0;
     }
@@ -102,15 +103,16 @@ export class StockTradingPositionsComponent {
         return p.cost / totalCost;
     }
 
+    // p.profit is realized profit, including dividends and fees
     getTotalReturn(p: StockPosition) {
         return p.profit + this.getUnrealizedGainLoss(p);
     }
 
     getTotalReturnPercent(p: StockPosition) {
-        if (p.cost === 0) {
+        if (p.totalAcquiredCost === 0) {
             return 0;
         }
-        return this.getTotalReturn(p) / p.cost;
+        return this.getTotalReturn(p) / p.totalAcquiredCost;
     }
 
     getOrdersForPosition(ticker: string) {

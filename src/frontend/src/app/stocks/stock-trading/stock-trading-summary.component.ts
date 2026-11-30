@@ -14,6 +14,7 @@ interface PositionGroup {
     strategy: string;
     positions: StockPosition[];
     cost: number;
+    totalAcquiredCost: number;
     risk: number;
     profit: number;
     length: number;
@@ -72,6 +73,11 @@ export class StockTradingSummaryComponent {
         return quote ? (quote.price - position.averageCostPerShare) * position.numberOfShares + position.profitWithoutDividendsAndFees : 0
     }
 
+    // profit includes shares already sold and shorts, so it is measured against the cost of all shares acquired
+    getGainPct(group: PositionGroup): number {
+        return group.totalAcquiredCost === 0 ? 0 : group.profit / group.totalAcquiredCost
+    }
+
     getSortFunc(property: string): (a: PositionGroup, b: PositionGroup) => number {
         switch (property) {
             case 'cost':
@@ -81,7 +87,7 @@ export class StockTradingSummaryComponent {
             case 'profit':
                 return (a, b) => b.profit - a.profit
             case 'gain':
-                return (a, b) => b.profit / b.cost - a.profit / a.cost
+                return (a, b) => this.getGainPct(b) - this.getGainPct(a)
             default:
                 return (a, b) => b.strategy.localeCompare(a.strategy)
         }
@@ -132,6 +138,7 @@ export class StockTradingSummaryComponent {
                 strategy: key,
                 positions,
                 cost: this.reduce(groupPositions, (p: StockPosition) => p.isShort === false ? p.averageCostPerShare * p.numberOfShares : 0),
+                totalAcquiredCost: this.reduce(groupPositions, (p: StockPosition) => p.totalAcquiredCost),
                 risk: this.reduce(groupPositions, (p: StockPosition) => p.costAtRiskBasedOnStopPrice),
                 profit: this.reduce(groupPositions, (p: StockPosition) => this.getUnrealizedProfit(p)),
                 length: groupPositions.length

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="StoredAggregateEventTests.fs" />
+    <Compile Include="AggregateStorageTests.fs" />
+    <Compile Include="BlobStorageTests.fs" />
+    <Compile Include="AccountStorageTests.fs" />
+    <Compile Include="StockListStorageTests.fs" />
+    <Compile Include="OwnershipStorageTests.fs" />
+    <Compile Include="PortfolioStorageTests.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.msbuild" Version="10.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\infrastructure\storage.postgres.fs\storage.postgres.fs.fsproj" />
+    <ProjectReference Include="..\testutils\testutils.fsproj" />
+  </ItemGroup>
+
+</Project>

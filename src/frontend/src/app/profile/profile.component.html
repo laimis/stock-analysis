@@ -108,8 +108,6 @@
             }
             <input #shareInput (change)="importShares($event)" hidden id="shareInput" type="file">
             <button (click)="shareInput.click()" class="btn btn-secondary me-2 mb-1">Shares</button>
-            <input #cryptoInput (change)="importCrypto($event)" hidden id="cryptoInput" type="file">
-            <button (click)="cryptoInput.click()" class="btn btn-secondary me-2 mb-1">Crypto</button>
             <input #optionInput (change)="importOptions($event)" hidden id="optionsInput" type="file">
             <button (click)="optionInput.click()" class="btn btn-secondary me-2 mb-1">Options</button>
             <input #transactionInput (change)="importTransactions($event)" hidden id="transactionsInput" type="file">
@@ -121,7 +119,6 @@
         <div class="card-body">
             <a class="btn btn-secondary me-2 mb-1" href="/api/portfolio/stockpositions/export/transactions">Shares</a>
             <a class="btn btn-secondary me-2 mb-1" href="/api/options/export">Options</a>
-            <a class="btn btn-secondary me-2 mb-1" href="/api/cryptos/export">Crypto</a>
         </div>
     </div>
     <div class="card mb-5">

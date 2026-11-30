@@ -33,7 +33,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\studies\studies.fsproj" />
-    <ProjectReference Include="..\testutils\testutils.csproj" />
+    <ProjectReference Include="..\testutils\testutils.fsproj" />
   </ItemGroup>
 
 </Project>

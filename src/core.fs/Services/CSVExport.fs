@@ -1,7 +1,6 @@
 namespace core.fs.Services
 
 open System
-open core.Cryptos
 open core.Stocks
 open core.fs.Accounts
 open core.fs.Adapters.CSV
@@ -80,15 +79,6 @@ module CSVExport =
             Lastname:string
         }
         
-    type CryptosRecord =
-        {
-            Symbol:string
-            Type:string
-            Amount:decimal
-            Price:decimal
-            Date:string
-        }
-    
     type TradesRecord =
         {
             StrategyName:string
@@ -239,36 +229,6 @@ module CSVExport =
                     Lastname = u.State.Lastname
                 }
             )
-            
-        writer.Generate(rows)
-        
-    let cryptos (writer:ICSVWriter) (cryptos:seq<OwnedCrypto>) =
-        
-        let rows =
-            cryptos
-            |> Seq.collect (fun o -> o.State.UndeletedBuysOrSells |> Seq.map (fun e -> (o, e)))
-            |> Seq.sortBy (fun (_, e) -> e.When)
-            |> Seq.map (fun (o, e) ->
-                match e with
-                | :? CryptoPurchased as cp -> 
-                    {
-                        Symbol = o.State.Token
-                        Type = "buy"
-                        Amount = cp.Quantity
-                        Price = cp.DollarAmount
-                        Date = cp.When |> date
-                    }
-                | :? CryptoSold as cs ->
-                    {
-                        Symbol = o.State.Token
-                        Type = "sell"
-                        Amount = cs.Quantity
-                        Price = cs.DollarAmount
-                        Date = cs.When |> date
-                    }
-                | _ -> { Symbol = ""; Type = ""; Amount = 0m; Price = 0m; Date = "" }
-            )
-            |> Seq.filter (fun r -> r.Symbol <> "")
             
         writer.Generate(rows)
         

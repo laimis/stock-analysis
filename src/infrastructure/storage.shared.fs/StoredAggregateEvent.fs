@@ -18,7 +18,7 @@ type StoredAggregateEvent = {
 
 module StoredAggregateEvent =
     
-    let private formatting = JsonSerializerSettings(TypeNameHandling = TypeNameHandling.Objects)
+    let private formatting = JsonSerializerSettings(TypeNameHandling = TypeNameHandling.Objects, SerializationBinder = EventTypeBinder())
     
     let serializeEvent (event: AggregateEvent) : string =
         JsonConvert.SerializeObject(event, formatting)

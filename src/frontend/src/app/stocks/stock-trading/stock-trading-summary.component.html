@@ -103,7 +103,7 @@
               <td>{{ positionGroup.cost | currency }}</td>
               <td>{{ positionGroup.risk | currency }}</td>
               <td>{{ positionGroup.length }}</td>
-              <td>{{ (positionGroup.profit / positionGroup.cost) | percent:'1.2-2' }}</td>
+              <td>{{ getGainPct(positionGroup) | percent:'1.2-2' }}</td>
             </tr>
           }
         </tbody>

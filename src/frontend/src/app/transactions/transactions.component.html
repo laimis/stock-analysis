@@ -35,7 +35,6 @@
                         <option value="stocks">Stocks</option>
                         <option value="options">Options</option>
                         <option value="stocksandoptions">Stocks and Options</option>
-                        <option value="crypto">Crypto</option>
                         <option value="fees">Fees</option>
                         <option value="dividends">Dividends</option>
                         <option value="">All</option>
@@ -57,20 +56,6 @@
                                 <option value="{{t}}">{{ t }}</option>
                             }
                         }
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold text-muted mb-2">
-                        <i class="bi bi-arrow-left-right me-1"></i>
-                        Transaction Type
-                    </label>
-                    <select (ngModelChange)="txTypeSelected($event)"
-                            [(ngModel)]="txType"
-                            class="form-select shadow-sm"
-                            id="txType"
-                            name="txType">
-                        <option value="pl">Realized Gain/Loss</option>
-                        <option value="tx">All Transactions</option>
                     </select>
                 </div>
             </div>

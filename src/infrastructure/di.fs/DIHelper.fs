@@ -7,7 +7,6 @@ open Microsoft.Extensions.Logging
 open core.fs
 open core.fs.Adapters.Authentication
 open core.fs.Adapters.Brokerage
-open core.fs.Adapters.Cryptos
 open core.fs.Adapters.CSV
 open core.fs.Adapters.Email
 open core.fs.Adapters.SEC
@@ -79,19 +78,6 @@ module DIHelper =
         
         // Register generic logger
         services.AddSingleton<core.fs.Adapters.Logging.ILogger, GenericLogger>() |> ignore
-        
-        // Register CoinMarketCap client
-        let marketCapToken = configuration.GetValue<string>("COINMARKETCAPToken")
-        services.AddSingleton<ICryptoService>(fun sp ->
-            let loggerService = sp.GetService<ILogger<coinmarketcap.CoinMarketCapClient>>()
-            let loggerOption = 
-                if loggerService <> null then Some loggerService else None
-            
-            coinmarketcap.CoinMarketCapClient(
-                loggerOption,
-                (if String.IsNullOrEmpty(marketCapToken) then "notset" else marketCapToken)
-            ) :> ICryptoService
-        ) |> ignore
         
         // Register infrastructure services
         services.AddSingleton<IPortfolioStorage, PortfolioStorage>() |> ignore

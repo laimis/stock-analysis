@@ -180,26 +180,6 @@ export class StocksService {
         return this.http.post<object>('/api/stocks/pendingpositions/' + id + '/close', cmd)
     }
 
-    getCryptos(): Observable<object> {
-        return this.http.get<object>('/api/cryptos')
-    }
-
-    importCrypto(formData: FormData) {
-        return this.http.post('/api/cryptos/import', formData)
-    }
-
-    getCryptoDetails(token: string): Observable<CryptoDetails> {
-        return this.http.get<CryptoDetails>('/api/cryptos/' + token)
-    }
-
-    getCryptoOwnership(token: string): Observable<CryptoOwnership> {
-        return this.http.get<CryptoOwnership>('/api/cryptos/' + token + '/ownership')
-    }
-
-    deleteCryptoTransaction(token: string, transactionId: string): Observable<object> {
-        return this.http.delete(`/api/cryptos/${token}/transactions/${transactionId}`)
-    }
-
     getStockDetails(symbol: string): Observable<StockDetails> {
         return this.http.get<StockDetails>(`/api/stocks/${symbol}`)
     }
@@ -438,11 +418,11 @@ export class StocksService {
         return this.http.get<Trends>(endpoint)
     }
 
-    reportTransactions(ticker: string, groupBy: string, filter: string, txType: string): Observable<TransactionsView> {
+    reportTransactions(ticker: string, groupBy: string, filter: string): Observable<TransactionsView> {
         if (ticker === null) {
             ticker = ''
         }
-        return this.http.get<TransactionsView>(`/api/reports/transactions?ticker=${ticker}&groupBy=${groupBy}&show=${filter}&txType=${txType}`)
+        return this.http.get<TransactionsView>(`/api/reports/transactions?ticker=${ticker}&groupBy=${groupBy}&show=${filter}`)
     }
 
     private handleError(error: HttpErrorResponse) {
@@ -681,42 +661,9 @@ export interface StockFeeTransaction {
     description: string
 }
 
-export interface Price {
-    amount: number
-}
-
-export interface CryptoDetails {
-    token: string
-    price: Price
-    name: string
-}
-
-export interface CryptoOwnership {
-    quantity: number
-    averageCost: number
-    transactions: Transaction[]
-}
-
-export class OwnedCrypto {
-    id: string
-    price: number
-    token: string
-    quantity: number
-    cost: number
-    equity: number
-    profits: number
-    profitsPct: number
-    daysHeld: number
-    daysSinceLastTransaction: number
-    description: string
-    averageCost: number
-    transactions: Transaction[]
-}
-
 export class PortfolioHoldings {
     stocks: StockPosition[]
     options: OptionPosition[]
-    cryptos: OwnedCrypto[]
 }
 
 export interface PriceBar {
@@ -1097,6 +1044,7 @@ export interface StockPosition {
     averageBuyCostPerShare: number,
     averageCostPerShare: number,
     averageSaleCostPerShare: number,
+    totalAcquiredCost: number,
     closed: string,
     cost: number,
     completedPositionShares: number,

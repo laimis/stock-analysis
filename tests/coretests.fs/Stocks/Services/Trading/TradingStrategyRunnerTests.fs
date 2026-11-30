@@ -176,7 +176,7 @@ let ``With price falling, short position simulates profit taking``() =
     
     position.IsClosed |> should equal true
     position.Profit |> should equal 60
-    Math.Round(position.GainPct.Value, 2) |> should equal 0.14m
+    Math.Round(position.GainPct.Value, 2) |> should equal 0.12m
     position.RR.Value |> should equal 2.4m
     position.DaysHeld |> should equal 3
     

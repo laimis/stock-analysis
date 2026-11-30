@@ -22,7 +22,6 @@
         <Compile Include="Controllers/TransactionsController.fs" />
         <Compile Include="Controllers/PendingPositionsController.fs" />
         <Compile Include="Controllers/OptionsController.fs" />
-        <Compile Include="Controllers/CryptosController.fs" />
         <Compile Include="Controllers/StocksController.fs" />
         <Compile Include="Controllers/StockListsController.fs" />
         <Compile Include="Controllers/RoutinesController.fs" />
@@ -48,7 +47,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\core\core.csproj" />
         <ProjectReference Include="..\core.fs\core.fs.fsproj" />
         <ProjectReference Include="..\infrastructure\di.fs\di.fs.fsproj" />
     </ItemGroup>
