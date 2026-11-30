@@ -610,21 +610,25 @@ function createPositionsByCostChart(positions: StockPosition[]) {
     };
 }
 
+// value of the shares currently held; realized profit is not part of it
+function marketValue(position: StockPosition, quote: StockQuote | undefined): number {
+    return quote ? position.numberOfShares * quote.price : 0;
+}
+
 function createPositionMarketValuePieChart(positions: StockPosition[], quotes: Record<string, StockQuote>) {
     // Calculate current market value for each position
     const positionsWithMarketValue = positions.map(position => {
         const quote = quotes[position.ticker];
-        const currentMarketValue = quote ? (position.numberOfShares * quote.price) + position.profit : position.profit;
         return {
             ticker: position.ticker,
-            marketValue: currentMarketValue
+            marketValue: marketValue(position, quote)
         };
     });
 
     const totalMarketValue = positionsWithMarketValue.reduce((sum, p) => sum + Math.abs(p.marketValue), 0);
     
     const pieChartData = positionsWithMarketValue.map(p => {
-        const percentage = Math.round((Math.abs(p.marketValue) / totalMarketValue) * 100);
+        const percentage = totalMarketValue === 0 ? 0 : Math.round((Math.abs(p.marketValue) / totalMarketValue) * 100);
         return {
             y: percentage,
             label: p.ticker
@@ -658,10 +662,9 @@ function createPositionsByMarketValueChart(positions: StockPosition[], quotes: R
     // Calculate current market value for each position and sort from smallest to largest
     const positionsWithMarketValue = positions.map(position => {
         const quote = quotes[position.ticker];
-        const currentMarketValue = quote ? (position.numberOfShares * quote.price) + position.profit : position.profit;
         return {
             ticker: position.ticker,
-            marketValue: currentMarketValue
+            marketValue: marketValue(position, quote)
         };
     });
     const sortedPositions = [...positionsWithMarketValue].sort((a, b) => Math.abs(a.marketValue) - Math.abs(b.marketValue));
