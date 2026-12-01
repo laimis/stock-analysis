@@ -81,16 +81,11 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
 ```
 
 ### Running Locally
-1. **Set environment variables** (see `dev.bat` or create `dev_secret.bat`):
-   ```bat
-   set storage=postgres
-   set DB_CNN=Server=...;Database=...;User id=...;password=...
-   set SCHWAB_CALLBACK_URL=your_callback_url
-   set SCHWAB_CLIENT_ID=your_client_id
-   set SCHWAB_CLIENT_SECRET=your_client_secret
-   ```
-2. **Run**: `dotnet run --project src/web.fs/web.fs.fsproj`
-3. Frontend served from `wwwroot/` (build Angular separately if developing UI)
+I run dev_secret.bat which launches backend and frontend apps and I test the results
+
+### Committing Changes
+
+Do NOT offer to commit changes that you have made. I almost always review them and commit them manually. I will ask you explicitly to commit changes when needed.
 
 ### Deployment Workflow
 - **Production release**: `.\release_prod.ps1 "commit message"`
