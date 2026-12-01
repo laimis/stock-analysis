@@ -44,6 +44,7 @@ tests/*            → xUnit test projects (F#)
 - Prefer `Console.WriteLine` and `Console.Write` for all console output
 - Avoid mutable state; prefer pure functions and immutable data structures
 - **Prefer functional collection operations** (`List.map`, `List.filter`, `List.fold`, `Seq.map`, `Array.map`, etc.) over imperative `for x in ... do` loops or `if/else` chains; use pattern matching and pipeline operators (`|>`) to express logic idiomatically
+- Whenever possible use railway-oriented programming for error handling and flow control, chaining operations with `Result` types to manage success and failure paths explicitly
 
 ### Event Sourcing Architecture
 - Aggregates follow a similar pattern but leverage F#'s discriminated unions and functional paradigms:
