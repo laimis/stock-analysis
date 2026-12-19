@@ -137,7 +137,6 @@ type Handler(storage:IAccountStorage, email:IEmailService, portfolio:IPortfolioS
         return Ok ()
     }
     
-    // applies a forward stock split to every open position of the ticker (all users) that was opened before the split date
     member _.Handle (cmd:ApplyStockSplit) : System.Threading.Tasks.Task<Result<ApplyStockSplitResponse,ServiceError>> = task {
         try
             if System.String.IsNullOrWhiteSpace cmd.ticker then

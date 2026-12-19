@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="SchwabClientTests.fs" />
+    <Compile Include="RequestPolicyTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
