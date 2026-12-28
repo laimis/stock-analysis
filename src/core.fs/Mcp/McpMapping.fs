@@ -3,6 +3,7 @@ module core.fs.Mcp.McpMapping
 open System
 open core.fs.Accounts
 open core.fs.Adapters.Stocks
+open core.fs.Alerts
 open core.fs.Options
 open core.fs.Portfolio
 open core.fs.Services
@@ -15,6 +16,19 @@ let toPage offset limit (items: 'T list) =
         Total = items.Length
         Offset = offset
         Items = items |> List.skip (min offset items.Length) |> List.truncate limit
+    }
+
+let toAlert (alert: TriggeredAlert) : McpAlert =
+    {
+        Identifier = alert.identifier
+        Ticker = alert.ticker.Value
+        Description = alert.description
+        WatchedValue = alert.watchedValue
+        TriggeredValue = alert.triggeredValue
+        When = alert.``when``
+        SourceLists = alert.sourceLists
+        AlertType = alert.alertType.ToString()
+        ValueFormat = alert.valueFormat.ToString()
     }
 
 let toStockPosition (p: StockPositionWithCalculations) : McpStockPosition =
