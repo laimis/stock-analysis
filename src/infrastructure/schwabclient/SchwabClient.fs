@@ -18,8 +18,6 @@ open core.Shared
 open Microsoft.Extensions.Logging
 open Microsoft.FSharp.Core
 open Nito.AsyncEx
-open Polly
-open Polly.RateLimit
 open core.fs.Adapters.Stocks
 open core.fs.Options
 open schwabclient
@@ -334,31 +332,8 @@ type SchwabClient(blobStorage: IBlobStorage, callbackUrl: string, clientId: stri
         | "OPTION" -> true
         | _ -> false
     
-    static let _retryPolicy =
-        Policy
-            .HandleInner<RateLimitRejectedException>()
-            .WaitAndRetryAsync(
-                retryCount = 3,
-                sleepDurationProvider = (fun retryAttempt -> TimeSpan.FromSeconds(Math.Pow(2.0, float retryAttempt)))
-            )
+    static let _requestPolicy = RequestPolicy.create RequestPolicy.exponentialBackoff
 
-    static let _rateLimit =
-        Policy.RateLimitAsync(
-            numberOfExecutions = 20,
-            perTimeSpan = TimeSpan.FromSeconds(1.0),
-            maxBurst = 10
-        )
-
-    static let _timeoutPolicy =
-        Policy.TimeoutAsync(
-            seconds = int (TimeSpan.FromSeconds(255.0).TotalSeconds)
-        )
-
-    let _wrappedPolicy =
-        Policy.WrapAsync(
-            _rateLimit, _timeoutPolicy, _retryPolicy
-        )
-        
     let generateUrl (url: SchwabResourceEndpoint) =
         match url with
         | AuthAUrl path -> $"https://api.schwabapi.com/v1{path}"
@@ -671,7 +646,7 @@ type SchwabClient(blobStorage: IBlobStorage, callbackUrl: string, clientId: stri
         
         let action = Func<CancellationToken, Task<HttpResponseMessage * string>> makeCallAndGetResponse
         
-        let! tuple = _wrappedPolicy.ExecuteAsync(action, CancellationToken.None)
+        let! tuple = (_requestPolicy method).ExecuteAsync(action, CancellationToken.None)
 
         return tuple
     }

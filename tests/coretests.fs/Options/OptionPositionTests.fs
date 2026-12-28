@@ -34,7 +34,7 @@ let ``Basic operations work`` () =
         
     positionWithContracts.Cost |> should equal (Some 1.85m)
     positionWithContracts.Profit |> should equal 0m
-    positionWithContracts.Transactions |> should haveLength 2m
+    positionWithContracts.Transactions |> should haveLength 2
     positionWithContracts.IsClosed |> should equal false
     positionWithContracts.IsOpen |> should equal true
     positionWithContracts.IsPending |> should equal false
@@ -57,7 +57,7 @@ let ``Basic operations work`` () =
     positionWithContractsClosed.Cost |> should equal (Some 1.85m)
     positionWithContractsClosed.Profit |> should equal 1.15m
     positionWithContractsClosed.ClosingCost |> should equal (Some 3.00m)  // 11.11 - 8.11 = 3.00 net credit
-    positionWithContractsClosed.Transactions |> should haveLength 4m
+    positionWithContractsClosed.Transactions |> should haveLength 4
     positionWithContractsClosed.IsClosed |> should equal true
     positionWithContractsClosed.IsOpen |> should equal false
     positionWithContractsClosed.IsPending |> should equal false

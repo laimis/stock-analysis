@@ -274,10 +274,10 @@ module DistributionStatistics =
             {
                 count = stats.Count
                 kurtosis = kurtosis
-                min = stats.Minimum |> decimal
-                max = stats.Maximum |> decimal
+                min = numbers |> Seq.min
+                max = numbers |> Seq.max
                 mean = stats.Mean |> decimal
-                median = floats |> Seq.toArray |> Array.sort |> (fun a -> a[a.Length / 2]) |> decimal
+                median = numbers |> Seq.toArray |> Array.sort |> (fun a -> a[a.Length / 2])
                 skewness = skewness
                 stdDev = stdDev
                 buckets = buckets

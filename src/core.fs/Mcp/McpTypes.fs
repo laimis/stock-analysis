@@ -7,6 +7,19 @@ type McpPage<'T> =
         Items: 'T list
     }
 
+type McpAlert =
+    {
+        Identifier: string
+        Ticker: string
+        Description: string
+        WatchedValue: decimal
+        TriggeredValue: decimal
+        When: System.DateTimeOffset
+        SourceLists: string list
+        AlertType: string
+        ValueFormat: string
+    }
+
 type McpStockPosition =
     {
         Ticker: string

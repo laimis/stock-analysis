@@ -44,6 +44,7 @@ tests/*            → xUnit test projects (F#)
 - Prefer `Console.WriteLine` and `Console.Write` for all console output
 - Avoid mutable state; prefer pure functions and immutable data structures
 - **Prefer functional collection operations** (`List.map`, `List.filter`, `List.fold`, `Seq.map`, `Array.map`, etc.) over imperative `for x in ... do` loops or `if/else` chains; use pattern matching and pipeline operators (`|>`) to express logic idiomatically
+- Whenever possible use railway-oriented programming for error handling and flow control, chaining operations with `Result` types to manage success and failure paths explicitly
 
 ### Event Sourcing Architecture
 - Aggregates follow a similar pattern but leverage F#'s discriminated unions and functional paradigms:
@@ -80,16 +81,11 @@ dotnet watch run --project src/web.fs/web.fs.fsproj
 ```
 
 ### Running Locally
-1. **Set environment variables** (see `dev.bat` or create `dev_secret.bat`):
-   ```bat
-   set storage=postgres
-   set DB_CNN=Server=...;Database=...;User id=...;password=...
-   set SCHWAB_CALLBACK_URL=your_callback_url
-   set SCHWAB_CLIENT_ID=your_client_id
-   set SCHWAB_CLIENT_SECRET=your_client_secret
-   ```
-2. **Run**: `dotnet run --project src/web.fs/web.fs.fsproj`
-3. Frontend served from `wwwroot/` (build Angular separately if developing UI)
+I run dev_secret.bat which launches backend and frontend apps and I test the results
+
+### Committing Changes
+
+Do NOT offer to commit changes that you have made. I almost always review them and commit them manually. I will ask you explicitly to commit changes when needed.
 
 ### Deployment Workflow
 - **Production release**: `.\release_prod.ps1 "commit message"`
