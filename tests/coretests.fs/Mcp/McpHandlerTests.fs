@@ -10,10 +10,14 @@ open core.fs
 open core.fs.Accounts
 open core.fs.Adapters.Brokerage
 open core.fs.Adapters.CSV
+open core.fs.Adapters.Email
 open core.fs.Adapters.Logging
 open core.fs.Adapters.SEC
+open core.fs.Adapters.SMS
 open core.fs.Adapters.Stocks
 open core.fs.Adapters.Storage
+open core.fs.Alerts
+open core.fs.Alerts.MonitoringServices
 open core.fs.Mcp
 open core.fs.Options
 open core.fs.Portfolio
@@ -57,7 +61,7 @@ let private bars =
     [| 0..599 |]
     |> Array.map (fun i -> PriceBar((date "2022-01-01").AddDays(float i), 10m, 12m, 9m, 11m, 100L))
 
-let private createHandler (user: User option) =
+let private createHandlerWithAlerts (user: User option) (container: StockAlertContainer) =
     let accounts = Mock<IAccountStorage>()
     accounts.Setup(fun x -> x.GetUser(It.IsAny<UserId>())).Returns(Task.FromResult user) |> ignore
 
@@ -75,8 +79,15 @@ let private createHandler (user: User option) =
 
     let stocksHandler = StocksHandler(accounts.Object, brokerage.Object, Mock.Of<ISECFilings>())
 
-    McpHandler(accounts.Object, portfolio.Object, stockPositionHandler, stocksHandler)
+    let alertEmailService =
+        AlertEmailService(
+            accounts.Object, Mock.Of<IBlobStorage>(), container, Mock.Of<IEmailService>(),
+            Mock.Of<ILogger>(), Mock.Of<IMarketHours>())
+    let alertsHandler = Handler(container, Mock.Of<ISMSClient>(), alertEmailService, Mock.Of<ILogger>(), accounts.Object)
 
+    McpHandler(accounts.Object, portfolio.Object, stockPositionHandler, stocksHandler, alertsHandler)
+
+let private createHandler user = createHandlerWithAlerts user (StockAlertContainer())
 let private handler = User.Create("user@example.com", "first", "last") |> Some |> createHandler
 
 let private noFilter = { Ticker = null; StartDate = null; EndDate = null; Offset = 0; Limit = 50 }
@@ -100,6 +111,43 @@ let private assertError (expected: string) (result: Result<'T, ServiceError>) =
 let private stockTickers query = task {
     let! result = handler.Handle(query: GetStockPositions)
     return (ok result).Items |> List.map _.Ticker
+}
+
+[<Fact>]
+let ``Active alerts match the dashboard and are isolated by user`` () = task {
+    let container = StockAlertContainer()
+    let whenTriggered = date "2024-01-02"
+    let alert =
+        { TriggeredAlert.StopPriceAlert (Ticker "BBB") 100m 105m whenTriggered userId with
+            identifier = "Example"
+            description = "Example description"
+            sourceLists = ["Watchlist"; "Portfolio"]
+            alertType = SentimentType.Positive
+            valueFormat = ValueFormat.Percentage }
+    container.Register alert
+    container.Register (TriggeredAlert.StopPriceAlert (Ticker "AAA") 10m 9m whenTriggered userId)
+    container.Register (TriggeredAlert.StopPriceAlert (Ticker "OTHER") 1m 2m whenTriggered (UserId(Guid.NewGuid())))
+
+    let handler = createHandlerWithAlerts (Some(User.Create("user@example.com", "first", "last"))) container
+    let! result = handler.Handle { GetAlerts.UserId = userId }
+    let alerts = ok result
+
+    alerts |> List.map _.Ticker |> should equal ["AAA"; "BBB"]
+    let actual = alerts |> List.last
+    actual.Identifier |> should equal "Example"
+    actual.Description |> should equal "Example description"
+    actual.WatchedValue |> should equal 105m
+    actual.TriggeredValue |> should equal 100m
+    actual.When |> should equal whenTriggered
+    actual.SourceLists |> should equal ["Watchlist"; "Portfolio"]
+    actual.AlertType |> should equal "Positive"
+    actual.ValueFormat |> should equal "Percentage"
+}
+
+[<Fact>]
+let ``No active alerts returns an empty list`` () = task {
+    let! result = handler.Handle { GetAlerts.UserId = userId }
+    (ok result).IsEmpty |> should equal true
 }
 
 [<Fact>]
@@ -263,6 +311,7 @@ let ``User has to exist`` () = task {
     let! optionTransactions = handler.Handle { GetOptionTransactions.UserId = userId; Filter = noFilter }
     let! bars = handler.Handle getPriceBars
     let! summary = handler.Handle { GetAccountSummary.UserId = userId; IncludeDailyBalances = false }
+    let! alerts = handler.Handle { GetAlerts.UserId = userId }
 
     stockPositions |> assertError "User not found"
     optionPositions |> assertError "User not found"
@@ -270,4 +319,5 @@ let ``User has to exist`` () = task {
     optionTransactions |> assertError "User not found"
     bars |> assertError "User not found"
     summary |> assertError "User not found"
+    alerts |> assertError "User not found"
 }

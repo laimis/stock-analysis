@@ -7,6 +7,7 @@ open core.fs
 open core.fs.Accounts
 open core.fs.Adapters.Stocks
 open core.fs.Adapters.Storage
+open core.fs.Alerts
 open core.fs.Options
 open core.fs.Portfolio
 open core.fs.Services
@@ -55,6 +56,8 @@ type GetAccountSummary =
         UserId: UserId
         IncludeDailyBalances: bool
     }
+
+type GetAlerts = { UserId: UserId }
 
 module private McpInputs =
 
@@ -118,7 +121,7 @@ module private McpInputs =
                 Ok(List.filter matches >> McpMapping.toPage filter.Offset filter.Limit))
 
 /// Everything that is available over the MCP endpoint
-type McpHandler(accounts: IAccountStorage, portfolio: IPortfolioStorage, stockPositions: StockPositionHandler, stocks: StocksHandler) =
+type McpHandler(accounts: IAccountStorage, portfolio: IPortfolioStorage, stockPositions: StockPositionHandler, stocks: StocksHandler, alerts: Handler) =
 
     let maxBars = 500
 
@@ -130,6 +133,14 @@ type McpHandler(accounts: IAccountStorage, portfolio: IPortfolioStorage, stockPo
     }
 
     interface IApplicationService
+
+    member _.Handle(query: GetAlerts) =
+        withUser query.UserId (fun _ -> task {
+            return
+                alerts.Handle({ QueryAlerts.UserId = query.UserId }).alerts
+                |> List.map McpMapping.toAlert
+                |> Ok
+        })
 
     member _.Handle(query: GetStockPositions) =
         withUser query.UserId (fun _ -> task {
