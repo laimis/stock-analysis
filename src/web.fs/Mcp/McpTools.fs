@@ -23,7 +23,7 @@ Choosing a tool:
 - Position tools return only open positions by default, pass status "closed" or "all" for past trades.
 
 Conventions:
-- List results are pages, most recent first. If total is larger than the number of items, get the remaining pages before calculating totals or statistics.
+- Position and transaction results are pages, most recent first. If total is larger than the number of items, get the remaining pages before calculating totals or statistics.
 - Percentages are fractions (0.05 is 5%). Dates are yyyy-MM-dd.
 - Short stock positions have positionType "Short". RR is profit divided by the risked amount.
 - A missing value means that it is not known or does not apply, do not treat it as zero.
@@ -44,6 +44,12 @@ type McpTools(handler: McpHandler, httpContextAccessor: IHttpContextAccessor) =
 
     let filter ticker startDate endDate offset limit =
         { Ticker = ticker; StartDate = startDate; EndDate = endDate; Offset = offset; Limit = limit }
+
+    [<McpServerTool(Name = "get_alerts", Title = "Get active alerts", ReadOnly = true)>]
+    [<Description("Get all active monitoring alerts shown on the dashboard, including ticker, group, description, watched and triggered values, trigger time, sentiment and source lists. ValueFormat describes how to interpret the values; Percentage values are fractions. Does not include saved price-alert rules or past triggers.")>]
+    member _.GetAlerts() : Task<McpAlert list> =
+        handler.Handle { GetAlerts.UserId = userId () }
+        |> orFail
 
     [<McpServerTool(Name = "get_stock_positions", Title = "Get stock positions", ReadOnly = true)>]
     [<Description("Get user's stock positions, one entry per position, with cost, realized profit, risk, return, strategy and grade. Percentages are fractions, 0.05 is 5%. Use get_account_summary for unrealized profit.")>]
